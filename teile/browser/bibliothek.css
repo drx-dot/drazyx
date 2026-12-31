@@ -1,0 +1,16 @@
+/* Bibliothek mit Lesezeichen, Verlauf und Downloads: gleiche Farben wie der Rest */
+@media (prefers-color-scheme: dark) and (not (forced-colors)) {
+  :root:not([lwtheme]) {
+    & :is(#placesToolbox, #placesToolbar, #placesView, #placesList, #placesViewsBox, #contentView, #placeContent, #detailsPane, #downloadsListBox, treecol) {
+      background-color: var(--drx-grund) !important;
+      border-color: var(--drx-fuge) !important;
+      color: var(--drx-hell);
+    }
+    & #detailsPane { border-top: 1px solid var(--drx-fuge); }
+    & :is(tree, treechildren) { color: var(--drx-hell); }
+    & treechildren::-moz-tree-row(selected) { background-color: var(--drx-lack-hell); border-color: transparent; outline: none; }
+    & treechildren::-moz-tree-row(selected, focus) { background-color: color-mix(in srgb, var(--drx-licht) 22%, var(--drx-lack)); }
+    & :is(treechildren::-moz-tree-cell-text(selected), treechildren::-moz-tree-image(selected)) { color: var(--drx-hell); fill: var(--drx-hell); }
+    & #downloadsListBox > richlistitem[selected] { background-color: var(--drx-lack-hell); color: var(--drx-hell); outline: none; }
+  }
+}

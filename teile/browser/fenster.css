@@ -1,0 +1,488 @@
+/* Drazyx: Aussehen vom Browserfenster.
+ * Eine Idee zieht sich durch: Licht zeigt, wo du bist. Aktiver Tab und
+ * Adressleiste sind Linien, die leuchten. Alles andere bleibt schwarz und still. */
+@font-face {
+  font-family: "Drazyx Saira";
+  font-weight: 400 700;
+  font-stretch: 100% 108%;
+  src: url("chrome://drx/content/saira.woff2") format("woff2");
+}
+
+:root:not([lwtheme]) {
+  font-family: var(--drx-schrift, "Drazyx Saira"), sans-serif;
+  font-stretch: 104%;
+
+  & :is(menupopup, panel, menubar, tooltip, .urlbar, .urlbar-input, .toolbarbutton-1, .subviewbutton) {
+    font-family: var(--drx-schrift, "Drazyx Saira"), sans-serif;
+    font-stretch: 104%;
+  }
+}
+
+@media (prefers-color-scheme: dark) and (not (forced-colors)) {
+  :root:not([lwtheme]) {
+    --toolbox-background-color-inactive: var(--drx-grund);
+    --tab-margin-block: 3px;
+    --chrome-content-separator-color: transparent;
+
+    /* Auf Webseiten legt DrxFenster.sys.mjs hier das Licht in ihrer Farbe ab, deshalb steht es nicht weiter oben */
+    & > body {
+      --glanz: 0 0 9px color-mix(in srgb, var(--drx-schein, var(--drx-licht)) 60%, transparent);
+      --linie: var(--drx-licht);
+      --tab-icon-fill-loading: var(--drx-licht);
+      --toolbarbutton-icon-fill-attention: var(--drx-licht);
+    }
+
+    /* Privates Fenster oder Wegwerf-Tab: Licht aus, die Linien sind nur noch gestrichelt */
+    &:is([privatebrowsingmode="temporary"], [drx-wegwerf]) > body,
+    & .tabbrowser-tab[drx-wegwerf] {
+      --drx-licht: #8f9aa6;
+      --glanz: none;
+      --linie: linear-gradient(90deg, transparent 2.5px, var(--drx-licht) 2.5px 10.5px, transparent 10.5px) 0 0 / 13px 100% round;
+    }
+
+    /* Neue Farbe in „Anpassen“: Das ganze Fenster blendet gemeinsam über, genau wie die Startseite */
+    & :is(body, #nav-bar, #PersonalToolbar, #browser, #tabbrowser-tabpanels, .browserContainer) {
+      transition: background-color 0.3s ease;
+    }
+
+    & :is(input, textarea)::selection {
+      background-color: color-mix(in srgb, var(--drx-licht) 34%, var(--drx-grund));
+      color: var(--drx-hell);
+    }
+
+    /* ── Tabs ── */
+    & .titlebar-spacer[type="pre-tabs"] {
+      width: 6px;
+    }
+    & .tab-background {
+      background: none !important;
+      border: 0 !important;
+      outline: 0 !important;
+      box-shadow: none !important;
+    }
+    & .tabbrowser-tab {
+      transition: color 0.12s ease;
+
+      &:not([selected], [multiselected], :hover) :is(.tab-icon-image, .tab-label) {
+        opacity: 0.85;
+      }
+    }
+    /* Auf Neuer Tab nur das Zeichen, ohne schwarzes Kästchen drumherum */
+    & .tab-icon-image[src="chrome://branding/content/icon32.png"] {
+      content: url("chrome://drx/content/zeichen.svg");
+      -moz-context-properties: fill;
+      fill: var(--drx-hell);
+    }
+    & #tabbrowser-tabs[orient="horizontal"] {
+      --tab-max-width: var(--drx-tab, 225px);
+    }
+    & #tabbrowser-tabs[orient="horizontal"] .tab-stack::after {
+      content: "";
+      align-self: end;
+      height: 2px;
+      margin: 0 8px 1px;
+      background: var(--linie);
+      opacity: 0;
+      transform: scaleX(0.35);
+      transition:
+        transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.2s ease,
+        background-color 0.3s ease,
+        box-shadow 0.3s ease;
+      pointer-events: none;
+    }
+    & #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:hover > .tab-stack::after {
+      opacity: 0.35;
+    }
+    & #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:is([selected], [multiselected]) > .tab-stack::after {
+      opacity: 1;
+      transform: none;
+      box-shadow: var(--glanz);
+    }
+    /* Anderes Fenster ist dran: Licht gedimmt */
+    &:-moz-window-inactive #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:is([selected], [multiselected]) > .tab-stack::after {
+      opacity: 0.45;
+      box-shadow: none;
+    }
+    /* Beim Wechsel gleitet ein eigenes Licht vom alten zum neuen Tab (DrxFenster.sys.mjs), solange ruhen die festen Linien */
+    & #TabsToolbar {
+      position: relative;
+    }
+    & #drx-licht {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 2px;
+      background: var(--linie);
+      box-shadow: var(--glanz);
+      transform-origin: 0 0;
+      will-change: transform;
+      transition:
+        background-color 0.3s ease,
+        box-shadow 0.3s ease;
+      pointer-events: none;
+    }
+    &:-moz-window-inactive #drx-licht {
+      opacity: 0.45;
+      box-shadow: none;
+    }
+    & #tabbrowser-tabs[orient="horizontal"][drx-licht] .tabbrowser-tab:is([selected], :not(:hover)) > .tab-stack::after {
+      transition: none;
+    }
+    & #tabbrowser-tabs[orient="horizontal"][drx-licht="gleitet"] .tabbrowser-tab:is([selected], :not(:hover)) > .tab-stack::after {
+      opacity: 0;
+    }
+    & #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] > .tab-stack > .tab-background {
+      box-shadow: inset 2px 0 var(--drx-licht) !important;
+      background: var(--drx-lack) !important;
+    }
+
+    /* Name einer Tab-Gruppe: ein flaches Schild, ohne Namen nur ein kleines Farbfeld */
+    & #tabbrowser-tabs[orient="horizontal"] .tab-group-label {
+      min-width: 0;
+      min-height: 0;
+      height: 20px;
+      padding-inline: 8px;
+      border-radius: 4px;
+      line-height: 20px;
+    }
+
+    /* Knopf für alle Tabs nur, wenn sie nicht mehr nebeneinander passen */
+    & #tabbrowser-tabs:not([overflow]) ~ #alltabs-button {
+      display: none;
+    }
+
+    /* ── Leiste ── */
+    & #nav-bar {
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+    & #forward-button[disabled] {
+      display: none;
+    }
+    & #back-button[disabled] {
+      opacity: 0.3;
+    }
+    & :is(#nav-bar, #TabsToolbar) .toolbarbutton-1:hover {
+      --toolbarbutton-icon-fill: var(--drx-hell);
+    }
+
+    /* ── Adressleiste: ein ruhiges Feld, das immer da ist. Unten läuft die Lichtlinie. ── */
+    & #urlbar-container {
+      max-width: var(--drx-leiste, 780px);
+    }
+    & #nav-bar-customization-target > toolbarspring {
+      max-width: var(--drx-luft, none);
+    }
+    & #urlbar {
+      --urlbar-background-border-radius: 5px;
+      --urlbarview-border-radius: 6px;
+      --urlbar-border-radius: 5px;
+      --chrome-box-shadow: rgb(0 0 0 / 0.7);
+      --urlbar-box-background-color-hover: rgb(255 255 255 / 0.09);
+      --urlbar-box-background-color-active: rgb(255 255 255 / 0.16);
+
+      --urlbarview-background-color-selected: var(--drx-lack-hell);
+      --urlbarview-text-color-selected: var(--drx-hell);
+
+      & .urlbar-background {
+        border: 0 !important;
+        outline: 0 !important;
+      }
+      &:not([popover-open]) > .urlbar-background {
+        background: var(--drx-lack);
+        transition: background-color 0.15s ease;
+      }
+      &:not([popover-open], [focused]):hover > .urlbar-background {
+        background: var(--drx-lack-hell);
+      }
+      & .urlbar-input-container {
+        outline: 0 !important;
+        position: relative;
+
+        /* Ruhelinie, darüber das Licht. Es gleitet beim Anklicken von der Stelle aus zu beiden Enden,
+           beim Verlassen zurück, und bleibt beim Tippen liegen, während darunter die Vorschläge aufgehen. */
+        &::before,
+        &::after {
+          content: "";
+          position: absolute;
+          inset: auto 0 0;
+          pointer-events: none;
+        }
+        &::before {
+          height: 1px;
+          background: var(--drx-fuge);
+          transition: background-color 0.15s ease;
+        }
+        &::after {
+          height: 2px;
+          background: var(--linie);
+          box-shadow: var(--glanz);
+          transform: scaleX(0);
+          transform-origin: var(--drx-von, 50%) 50%;
+          transition:
+            transform 0.26s cubic-bezier(0.22, 0.8, 0.2, 1),
+            background-color 0.3s ease;
+        }
+      }
+      &:not([focused]):hover .urlbar-input-container::before {
+        background: var(--drx-kante);
+      }
+      &[focused] .urlbar-input-container::after {
+        transform: none;
+        transition-duration: 0.4s;
+      }
+      &:not([focused], [open]) #urlbar-input {
+        text-align: var(--drx-leiste-text, center);
+      }
+      /* Ein leeres Feld, in das man direkt reinschreibt. Den Hinweistext gibt es schon auf der Startseite. */
+      & #urlbar-input::placeholder {
+        color: transparent;
+      }
+      &:not([focused], [open], [searchmode], [usertyping]) .searchmode-switcher {
+        display: none;
+      }
+    }
+
+    /* Das Licht läuft mit, während eine Seite lädt (DrxFenster.sys.mjs). Der Rest ist ein einziger Übergang, der nichts kostet */
+    & .drx-ladelicht {
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      background: var(--linie);
+      box-shadow: var(--glanz);
+      opacity: 0;
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      pointer-events: none;
+
+      &[stand="wartet"] {
+        opacity: 1;
+        transform: scaleX(0.35);
+        transition:
+          transform 3s cubic-bezier(0.1, 0.7, 0.3, 1),
+          opacity 0.15s ease;
+      }
+      &[stand="kommt"] {
+        opacity: 1;
+        transform: scaleX(0.92);
+        transition: transform 5s cubic-bezier(0.1, 0.7, 0.3, 1);
+      }
+      &[stand="fertig"] {
+        transform: none;
+        transition:
+          transform 0.22s ease-out,
+          opacity 0.3s ease 0.15s;
+      }
+    }
+    & #urlbar .drx-ladelicht {
+      display: block;
+    }
+    & #urlbar[focused] .drx-ladelicht {
+      visibility: hidden;
+    }
+    /* Am Fensterrand gibt es ihn nur im randlosen Modus, und solange die Leisten weg sind */
+    &[drx-randlos]:not([drx-leisten], [inFullscreen], [inDOMFullscreen]) #navigator-toolbox ~ .drx-ladelicht {
+      display: block;
+      inset: 0 0 auto;
+      z-index: 5;
+    }
+
+    & :is(#identity-box, #identity-icon-box, .identity-box-button) {
+      background: none !important;
+      color: var(--drx-alu);
+    }
+
+    & #identity-box.chromeUI #identity-icon {
+      list-style-image: url("chrome://drx/content/zeichen.svg") !important;
+      -moz-context-properties: fill;
+      fill: currentColor;
+    }
+
+    & .private-browsing-indicator-button {
+      --toolbarbutton-outline: none;
+
+      & > .toolbarbutton-icon {
+        fill: var(--drx-licht);
+      }
+    }
+    & .private-browsing-info-icon {
+      fill: var(--drx-licht);
+    }
+
+    /* ── Fensterknöpfe ── */
+    & .titlebar-button > .toolbarbutton-icon {
+      background-color: transparent;
+      background-image: none;
+      border-radius: 4px;
+      color: var(--drx-alu);
+      position: relative;
+
+      &::before {
+        content: "";
+      }
+    }
+    & .titlebar-button {
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 10px 10px;
+      -moz-context-properties: stroke;
+      stroke: var(--drx-alu);
+
+      /* Windows nimmt sonst Zeichen aus einer Systemschrift */
+      &::before {
+        visibility: hidden;
+      }
+
+      &:hover {
+        stroke: var(--drx-hell);
+      }
+      &:hover > .toolbarbutton-icon,
+      &:hover:active > .toolbarbutton-icon {
+        background-color: transparent !important;
+      }
+    }
+    & .titlebar-min {
+      background-image: url("chrome://drx/content/knopf-min.svg");
+    }
+    & .titlebar-max {
+      background-image: url("chrome://drx/content/knopf-max.svg");
+    }
+    & .titlebar-restore {
+      background-image: url("chrome://drx/content/knopf-normal.svg");
+    }
+    & .titlebar-close {
+      background-image: url("chrome://drx/content/knopf-zu.svg");
+    }
+
+    /* Vorschläge unter Feldern, zum Beispiel deine Passwörter. Firefox nimmt dafür die Farben der Webseite. Auf hellen Seiten
+       stand hier schwarze Schrift auf schwarzem Grund */
+    & #PopupAutoComplete {
+      color-scheme: dark !important;
+
+      & > richlistbox {
+        background: none;
+        color: var(--drx-hell) !important;
+      }
+      & autocomplete-row-item {
+        --row-item-column-gap: 11px;
+        --text-color-deemphasized: var(--drx-alu);
+        --button-background-color-hover: var(--drx-lack-hell);
+        --button-background-color-active: var(--drx-fuge);
+        --button-text-color-hover: var(--drx-hell);
+        --button-text-color-active: var(--drx-hell);
+      }
+    }
+
+    /* Spielmodus: leuchtet, solange er an ist */
+    & #drx-spiel {
+      list-style-image: url("chrome://drx/content/spiel.svg");
+      &[an] {
+        fill: var(--drx-licht);
+        color: var(--drx-licht);
+        & > .toolbarbutton-icon { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--drx-schein) 70%, transparent)); }
+      }
+    }
+
+    /* Beim Umräumen der Knöpfe: Was es in Drazyx nicht gibt, und Mozillas Bilder */
+    & :is(#wrapper-fxa-toolbar-menu-button, #wrapper-firefox-view-button) { display: none; }
+
+    /* „Ideen und Feedback teilen“ im Hilfe-Menü ginge an Mozilla. Das für Drazyx steht auf der Startseite */
+    & :is(#feedbackPage, #appMenu_feedbackPage) { display: none; }
+
+    /* Linkziel unten links */
+    & #statuspanel-label {
+      background-color: var(--drx-lack);
+      border-color: var(--drx-fuge);
+      color: #b3bdc8;
+    }
+
+    /* Hinter der Seite dieselbe Farbe, damit beim Laden nichts aufblitzt */
+    & :is(#tabbrowser-tabpanels, .browserContainer, .dialogOverlay[hideContent="true"][topmost="true"]) {
+      background-color: var(--drx-grund) !important;
+    }
+  }
+}
+
+/* ── Randlos: Die Seite füllt das Fenster. Oben am Rand bleibt das Licht vom aktiven Tab, die Leisten gleiten darüber. ──
+ * Das geht auch mit einem Theme von Mozilla, deshalb steht es nicht oben bei den Farben von Drazyx. */
+:is(#drx-randlicht, #drx-hinweis, .drx-ladelicht) {
+  display: none;
+}
+:root[drx-randlos]:not([inFullscreen], [inDOMFullscreen], [customizing]) {
+  & #navigator-toolbox {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 6;
+    background-color: inherit;
+    transform: translateY(calc(-100% - 2px));
+    transition: transform 0.2s cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  &[drx-leisten] #navigator-toolbox {
+    transform: none;
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.5);
+  }
+  &[drx-sofort] #navigator-toolbox {
+    transition: none;
+  }
+  & #tabbrowser-tabpanels .browserContainer {
+    --content-area-start-radius: 0;
+    border-block-start: none;
+  }
+
+  & #drx-randlicht {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 0;
+    height: 2px;
+    z-index: 5;
+    border-radius: 0 0 2px 2px;
+    background: var(--linie, var(--toolbarbutton-icon-fill-attention, currentColor));
+    /* Der dunkle Saum hält die Linie auch auf weißen Seiten sichtbar */
+    box-shadow:
+      0 0 0 1.5px rgb(0 0 0 / 0.78),
+      0 1px 6px 1px rgb(0 0 0 / 0.4),
+      var(--glanz, 0 0 transparent);
+    pointer-events: none;
+    transition:
+      transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 0.3s ease,
+      opacity 0.2s ease 0.1s;
+  }
+  &[drx-leisten] #drx-randlicht {
+    opacity: 0;
+    transition: opacity 0.1s ease;
+  }
+
+  & #drx-hinweis {
+    display: block;
+    position: absolute;
+    inset: 24px 0 auto;
+    width: fit-content;
+    margin-inline: auto;
+    z-index: 5;
+    padding: 10px 16px;
+    border-radius: 6px;
+    background: var(--drx-lack, #14171b);
+    color: var(--drx-hell, #eef4fb);
+    box-shadow: 0 8px 26px rgb(0 0 0 / 0.5);
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+
+    &[weg] {
+      opacity: 0;
+    }
+  }
+  &[drx-leisten] #drx-hinweis {
+    inset-block-start: 100px;
+  }
+}
+
+@media (prefers-reduced-motion) {
+  :root:not([lwtheme]) :is(.tab-stack, .urlbar-input-container)::after,
+  :root[drx-randlos] :is(#navigator-toolbox, #drx-randlicht) {
+    transition: none !important;
+  }
+}

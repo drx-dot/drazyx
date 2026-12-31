@@ -1,0 +1,2 @@
+community-2 = { -brand-full-name } ist kein Produkt von Mozilla. Die Technik darunter ist aber Firefox, entwickelt von <label data-l10n-name="community-mozillaLink">Mozilla</label> und einer <label data-l10n-name="community-creditsLink">weltweiten Community</label>.
+helpus = Firefox ist freie Software. <label data-l10n-name="helpus-donateLink">An Mozilla spenden</label> oder <label data-l10n-name="helpus-getInvolvedLink">dort mitmachen</label>

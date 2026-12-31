@@ -1,0 +1,30 @@
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cache-Control: public, max-age=0, must-revalidate
+
+# no-transform: Cloudflare darf in die Seiten nichts einbauen, auch nicht seine Besucherzählung
+/
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/impressum
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/datenschutz
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/bilder/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/schrift/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/download/*
+  Content-Disposition: attachment

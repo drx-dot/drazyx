@@ -1,0 +1,21 @@
+/* Warnungen: Bernstein wie eine Warnleuchte im Auto. Die Farbe gibt es in Drazyx nur hier */
+:root { --warn: #ffb02e; }
+:root.ruhig { --warn: var(--licht); }
+body { padding-top: 24px; }
+body #licht { display: block; width: 40px; margin-bottom: 14px; stroke: var(--warn); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--warn) 45%, transparent)); }
+body h1 { font-size: 22px; }
+
+/* Feste Breite pro Buchstabe: So fällt ein l auf, das ein i sein müsste */
+body #adressen { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; align-items: baseline; margin-top: 18px; padding: 14px 16px 15px; background: var(--nacht); border-radius: 5px; }
+body #adressen dt { color: var(--alu); font-size: 14px; }
+body #adressen dd { margin: 0; font: 400 17px/1.35 "Cascadia Mono", "DejaVu Sans Mono", "Noto Sans Mono", monospace; overflow-wrap: anywhere; user-select: text; }
+body #adressen mark { background: none; color: var(--warn); box-shadow: 0 2px var(--warn); }
+body #adressen .echt mark { color: var(--licht); box-shadow: 0 2px var(--licht); }
+body #adressen dd.befehl { max-height: 6.8em; overflow: auto; color: var(--warn); font-size: 13.5px; }
+body #masche { margin-top: 10px; }
+body #erklaert { margin-top: 14px; }
+body #loeschen { margin-right: auto; }
+body #adressen dd div { color: var(--alu); }
+body #adressen dd.viele { color: var(--alu); }
+body #adressen dd.viele div { color: var(--hell); }
+body #auchdie { margin-top: 16px; }

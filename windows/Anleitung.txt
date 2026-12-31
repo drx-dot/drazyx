@@ -1,0 +1,18 @@
+Drazyx {version} für Windows 10 und 11
+
+1. Falls noch nicht passiert: Rechtsklick auf die Zip-Datei, dann „Alle extrahieren“.
+2. Drazyx-Setup.exe doppelt anklicken.
+3. Kommt „Der Computer wurde durch Windows geschützt“: auf „Weitere Informationen“ klicken, dann auf „Trotzdem ausführen“. Das kommt, weil Windows Drazyx noch nicht kennt.
+4. Auf „Installieren“ klicken und kurz warten. Das Setup lädt dabei rund 110 MB von Mozilla.
+5. Auf „Drazyx starten“ klicken. Später findest du „Drazyx“ auf dem Desktop und im Startmenü.
+
+Du hast den Browser schon, vielleicht noch unter dem alten Namen DRX? Mach es genauso, der Knopf heißt dann „Aktualisieren“. Lesezeichen, Passwörter und Tabs bleiben.
+
+In Drazyx unten rechts auf „Anpassen“:
+- Bild, Farbe und Licht aussuchen, auch ein eigenes Bild
+- Passwörter aus Chrome, Edge, Opera, Firefox und Co. übernehmen
+- Hauptpasswort festlegen, damit niemand sonst an deine Passwörter kommt
+Alles andere stellst du im Menü oben rechts unter „Einstellungen“ ein.
+
+Ideen oder Fehler: unten links auf „Feedback“ klicken.
+Wieder entfernen: in den Windows-Einstellungen unter „Apps“ bei „Drazyx“ auf „Deinstallieren“.

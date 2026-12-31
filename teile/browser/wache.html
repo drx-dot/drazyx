@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de" style="width: 500px">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'">
+<meta name="color-scheme" content="dark">
+<title>Vorsicht</title>
+<link rel="stylesheet" href="chrome://drx/content/tresor.css">
+<link rel="stylesheet" href="chrome://drx/content/wache.css">
+<script src="chrome://drx/content/wache.js"></script>
+</head>
+<body role="alertdialog" aria-labelledby="titel" aria-describedby="text">
+<svg id="licht" viewBox="0 0 48 44" fill="none" aria-hidden="true"><path d="M24 4 45 41H3z"/><path d="M24 17v12M24 34.2v.6"/></svg>
+<h1 id="titel"></h1>
+<p id="text"></p>
+<dl id="adressen">
+  <dt id="hiername">Hier bist du</dt><dd id="hier"></dd>
+  <dt class="echt">Echt ist</dt><dd id="echt" class="echt"></dd>
+</dl>
+<label class="haken" id="auchdie" hidden><input type="checkbox"><span></span></label>
+<footer>
+  <button type="button" id="kenne"></button>
+  <button type="button" id="weg" class="haupt">Weg hier</button>
+</footer>
+</body>
+</html>

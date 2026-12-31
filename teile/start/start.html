@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!--CSP-->
+<title>Neuer Tab</title>
+<meta name="color-scheme" content="dark">
+<!--STIL-->
+</head>
+<body>
+<main>
+  <div id="oben">
+  <div id="uhr" hidden><time id="zeit"></time><span id="tag"></span></div>
+  <svg class="wort" viewBox="0 0 449 56" role="img" aria-label="Drazyx">
+    <path d="M2 2.5H36L52 18.5v19L36 53.5H2M2.5 13v30"/>
+    <path d="M74.5 56V13M72 2.5h38l14 14v3l-13 13H84M106 33l18 23"/>
+    <path d="M146.5 56V18.5l16-16h16l16 16V56M157 36h27"/>
+    <path d="M218 2.5h49L221 53.5h49"/>
+    <path d="M288 1l25 27 25-27M313 28v28"/>
+    <path d="M354 1l25 27-25 27M447 1l-25 27 25 27M379 28h43"/>
+  </svg>
+  </div>
+
+  <form id="leiste" role="search" autocomplete="off">
+    <svg class="winkel links" viewBox="0 0 60 132" aria-hidden="true"><path d="M2 1 58.5 66 2 131"/><path class="an" pathLength="1" d="M58.5 66 2 1"/><path class="an" pathLength="1" d="M58.5 66 2 131"/></svg>
+    <div class="linie" aria-hidden="true"></div>
+    <svg class="winkel rechts" viewBox="0 0 60 132" aria-hidden="true"><path d="M2 1 58.5 66 2 131"/><path class="an" pathLength="1" d="M58.5 66 2 1"/><path class="an" pathLength="1" d="M58.5 66 2 131"/></svg>
+    <div class="schein" aria-hidden="true"></div>
+    <div id="geist" aria-hidden="true"><b><i></i></b></div>
+    <input id="eingabe" type="text" spellcheck="false" autocomplete="off" aria-controls="treffer" aria-label="Suchen oder Adresse eingeben">
+  </form>
+
+  <div id="unten">
+    <ul id="treffer" role="listbox" aria-label="Vorschläge" hidden></ul>
+    <nav id="ziele" aria-label="Schnellzugriff"></nav>
+    <p id="privatinfo"></p>
+  </div>
+</main>
+
+<footer>
+  <button id="feedback" type="button">Feedback</button>
+  <p id="schutz"></p>
+  <button id="anpassen" type="button" aria-expanded="false" aria-controls="tafel">Anpassen</button>
+</footer>
+
+<aside id="tafel" aria-label="Anpassen" inert>
+  <header>
+    <h1>Anpassen</h1>
+    <button id="zu" type="button" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>
+  </header>
+
+  <h2 id="tbild">Bild</h2>
+  <div id="bilder" role="radiogroup" aria-labelledby="tbild"></div>
+  <input type="file" id="datei" accept="image/*" hidden>
+  <p id="bildfehler" hidden>Dieses Bild kann Drazyx nicht lesen. Nimm am besten ein JPG oder PNG.</p>
+  <div class="klappe" id="bildregler"><div>
+    <label>Abdunkeln<input type="range" id="dunkel" min="0" max="85" step="5"></label>
+  </div></div>
+  <label class="schalter"><input type="checkbox" id="taeglich"><span>Jeden Tag ein anderes Bild</span></label>
+
+  <h2 id="tgrund">Farbe</h2>
+  <div id="gruende" role="radiogroup" aria-labelledby="tgrund"></div>
+  <div class="klappe" id="grundregler"><div>
+    <label>Farbton<input type="range" name="ton" min="0" max="360"></label>
+    <label>Kraft<input type="range" name="kraft" min="0" max="100"></label>
+    <label>Helligkeit<input type="range" name="hell" min="6" max="34"></label>
+  </div></div>
+
+  <h2 id="tlicht">Licht</h2>
+  <div id="lichter" role="radiogroup" aria-labelledby="tlicht"></div>
+  <div class="klappe" id="lichtregler"><div>
+    <label>Farbton<input type="range" name="ton" min="0" max="360"></label>
+    <label>Kraft<input type="range" name="kraft" min="0" max="100"></label>
+  </div></div>
+
+  <h2>Auf der Startseite</h2>
+  <label class="schalter"><input type="checkbox" data-zeigt="wort"><span>Schriftzug</span></label>
+  <label class="schalter"><input type="checkbox" data-zeigt="uhr"><span>Uhr und Datum</span></label>
+  <label class="schalter"><input type="checkbox" data-zeigt="ziele"><span>Schnellzugriff</span></label>
+  <label class="schalter"><input type="checkbox" data-zeigt="zaehler"><span>Zähler für geblockte Werbung</span></label>
+
+  <h2><label for="maschine">Suchmaschine</label></h2>
+  <select id="maschine"></select>
+
+  <h2>Passwörter</h2>
+  <p id="pwstand"></p>
+  <button id="pwschutz" type="button"></button>
+  <button id="pwsperre" type="button" hidden>Jetzt sperren</button>
+  <button id="pwholen" type="button">Passwörter übernehmen</button>
+
+  <h2>Sonstiges</h2>
+  <label class="schalter"><input type="checkbox" id="fegen"><span>Beim Schließen Verlauf, Cookies und Cache löschen</span></label>
+  <button id="umzug" type="button">Lesezeichen und Verlauf übernehmen</button>
+  <button id="alles" type="button">Alle Einstellungen</button>
+</aside>
+
+<dialog id="feedbackfenster" aria-labelledby="ftitel">
+  <form method="dialog">
+    <h2 id="ftitel">Feedback</h2>
+    <div id="fschreiben">
+      <div id="fart" role="radiogroup" aria-label="Worum geht es?">
+        <label><input type="radio" name="fart" value="idee" checked>Idee</label>
+        <label><input type="radio" name="fart" value="fehler">Fehler</label>
+      </div>
+      <textarea id="ftext" rows="6" required maxlength="3500" spellcheck="false" aria-label="Dein Feedback"></textarea>
+      <div id="fdazu">
+        <input id="fname" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Dein Name" placeholder="Dein Name (freiwillig)">
+        <button type="button" id="fbild" title="Einen Screenshot kannst du auch mit Strg+V einfügen">Bild anhängen</button>
+        <input type="file" id="fdatei" accept="image/*" hidden>
+      </div>
+      <div id="fvorschau" hidden><img alt="Angehängtes Bild"><button type="button">Bild weglassen</button></div>
+    </div>
+    <p id="fangaben" role="status"></p>
+    <div class="knoepfe">
+      <button type="button" id="fkopie">Kopieren</button>
+      <button type="button" id="fabbruch"></button>
+      <button type="submit" id="fok"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="zielfenster" aria-label="Schnellzugriff bearbeiten">
+  <form method="dialog">
+    <label>Name<input id="zname" maxlength="24" required></label>
+    <label>Adresse<input id="zadresse" required placeholder="beispiel.de"></label>
+    <div class="knoepfe">
+      <button type="button" id="zweg">Entfernen</button>
+      <button type="button" id="zabbruch">Abbrechen</button>
+      <button type="submit" id="zok" value="ok">Speichern</button>
+    </div>
+  </form>
+</dialog>
+<!--SKRIPT-->
+</body>
+</html>

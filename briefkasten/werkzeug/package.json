@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Das Werkzeug von Cloudflare für den Briefkasten, in genau einer geprüften Fassung (siehe feedback.py)",
+  "dependencies": { "wrangler": "4.177.0" }
+}

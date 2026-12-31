@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de" style="width: 460px">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome:; object-src 'none'">
+<meta name="color-scheme" content="dark">
+<title>Passwörter</title>
+<link rel="stylesheet" href="chrome://drx/content/tresor.css">
+<script src="chrome://drx/content/tresor.js"></script>
+</head>
+<body>
+<form id="schutz" hidden>
+  <h1></h1>
+  <p id="stext">Leg ein Hauptpasswort fest. Damit verschlüsselt Drazyx alle gespeicherten Passwörter. Ohne es kommt niemand an sie heran, auch nicht über die Dateien auf deinem PC.</p>
+  <label id="altzeile">Bisheriges Hauptpasswort<input type="password" id="alt"></label>
+  <label><span id="neuname">Hauptpasswort</span><input type="password" id="neu1" aria-describedby="staerke"></label>
+  <p id="staerke"><span></span></p>
+  <label>Noch einmal<input type="password" id="neu2"></label>
+  <p class="fehler" role="alert"></p>
+  <p class="leise" id="merken">Gut ist ein kurzer Satz, den nur du kennst. Vergiss ihn nicht: Zurückholen kann ihn niemand, auch Drazyx nicht.</p>
+  <p class="leise" id="vergessen">Vergessen? Dann hilft nur <button type="button" class="link" id="ruecksetzen">zurücksetzen</button>. Dabei löscht Drazyx alle gespeicherten Passwörter.</p>
+  <footer>
+    <button type="button" id="entfernen">Entfernen</button>
+    <button type="button" class="ende"></button>
+    <button type="submit" class="haupt"></button>
+  </footer>
+  <p class="leise" id="handy">Lieber mit dem Handy und Face ID? Das geht mit der Erweiterung <button type="button" class="link" id="bitwarden">Bitwarden</button>.</p>
+</form>
+
+<form id="neuanfang" hidden>
+  <h1>Alle Passwörter löschen?</h1>
+  <p>Ohne das Hauptpasswort kommt niemand mehr an sie heran, auch Drazyx nicht. Deshalb löscht Drazyx beim Zurücksetzen alle gespeicherten Passwörter, und du fängst neu an.</p>
+  <p class="fehler" role="alert"></p>
+  <footer>
+    <button type="button" class="ende">Abbrechen</button>
+    <button type="submit" class="weg">Alle löschen</button>
+  </footer>
+</form>
+
+<section id="quellen" hidden>
+  <h1>Passwörter übernehmen</h1>
+  <p id="qtext"></p>
+  <ul id="liste"></ul>
+  <p class="fehler" role="alert"></p>
+  <footer><button type="button" class="ende">Schließen</button></footer>
+</section>
+
+<form id="fremd" hidden>
+  <h1></h1>
+  <label><span></span><input type="password" id="fremdpw"></label>
+  <p class="fehler" role="alert"></p>
+  <footer>
+    <button type="button" class="zurueck">Zurück</button>
+    <button type="submit" class="haupt">Weiter</button>
+  </footer>
+</form>
+
+<section id="arbeit" hidden>
+  <h1></h1>
+  <div class="lauf" role="progressbar"></div>
+</section>
+
+<form id="datei" hidden>
+  <h1></h1>
+  <p id="dtext"></p>
+  <ol id="schritte">
+    <li>Öffne <b class="wer"></b> und füg oben diese Adresse ein:
+      <span id="adresse"><code></code><button type="button" id="kopieren">Kopieren</button></span></li>
+    <li id="klicken"></li>
+    <li>Fertig. Drazyx findet die Datei von allein.</li>
+  </ol>
+  <div id="warten"><div class="lauf" role="progressbar" aria-label="Warte auf die Datei"></div></div>
+  <p id="fund"></p>
+  <label class="haken"><input type="checkbox" id="loeschen" checked><span>Datei danach löschen. In ihr kann jeder alle Passwörter lesen.</span></label>
+  <p class="fehler" role="alert"></p>
+  <footer>
+    <button type="button" class="zurueck">Zurück</button>
+    <button type="button" id="waehlen">Datei selbst wählen</button>
+    <button type="submit" class="haupt" disabled>Übernehmen</button>
+  </footer>
+</form>
+
+<section id="fertig" hidden>
+  <h1></h1>
+  <p></p>
+  <footer>
+    <button type="button" class="ende"></button>
+    <button type="button" class="haupt">Jetzt schützen</button>
+  </footer>
+</section>
+</body>
+</html>

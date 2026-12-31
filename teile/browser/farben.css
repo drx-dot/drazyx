@@ -1,0 +1,194 @@
+/* Drazyx: Farben und Formen für Fenster, Menüs und Einstellungsseiten.
+ * Gilt nur im Standard-Look. Wer ein anderes Theme installiert, bekommt das Theme. */
+@media (prefers-color-scheme: dark) and (not (forced-colors)) {
+  :root:not([lwtheme]),
+  :host(.anonymous-content-host) {
+    --drx-licht: #dfeeff;
+    --drx-grund: #000;
+    --drx-lack: #0f1215;
+    --drx-lack-hell: #191d22;
+    --drx-fuge: #272d34;
+    --drx-kante: #3b444e;
+    --drx-alu: #8f9aa6;
+    --drx-hell: #eef4fb;
+
+    /* Mozillas Grundton Lila wird überall zu neutralem Grau */
+    --color-violet-80: var(--drx-fuge);
+    --color-violet-90: var(--drx-lack-hell);
+    --color-violet-desaturated-0: var(--drx-hell);
+    --color-violet-desaturated-10: #dbe4ee;
+    --color-violet-desaturated-20: #c3ced9;
+    --color-violet-desaturated-30: #a9b5c1;
+    --color-violet-desaturated-40: var(--drx-alu);
+    --color-violet-desaturated-50: #75818d;
+    --color-violet-desaturated-60: #55606b;
+    --color-violet-desaturated-70: var(--drx-lack-hell);
+    --color-violet-desaturated-80: var(--drx-lack);
+    --color-violet-desaturated-90: var(--drx-grund);
+
+    --color-accent-primary: var(--drx-licht);
+    --color-accent-primary-hover: color-mix(in srgb, var(--drx-licht) 80%, white);
+    --color-accent-primary-active: color-mix(in srgb, var(--drx-licht) 80%, black);
+    --color-accent-primary-selected: var(--drx-licht);
+    --color-accent-attention: var(--drx-licht);
+    --focus-outline-color: var(--drx-licht);
+
+    --text-color: var(--drx-hell);
+    --text-color-accent-primary-selected: #000;
+    --background-color-canvas: var(--drx-grund);
+    --background-color-box: var(--drx-lack);
+    --background-color-box-info: var(--drx-lack-hell);
+    --background-color-information: var(--drx-lack-hell);
+    --border-color: var(--drx-fuge);
+    --border-color-deemphasized: var(--drx-fuge);
+    --border-color-interactive: var(--drx-kante);
+    --border-color-interactive-hover: var(--drx-alu);
+    --border-color-interactive-active: var(--drx-hell);
+    --border-radius-xsmall: 2px;
+    --border-radius-small: 3px;
+    --border-radius-medium: 4px;
+    --border-radius-large: 6px;
+    --border-radius-xlarge: 6px;
+
+    --button-background-color: transparent;
+    --button-background-color-hover: rgb(255 255 255 / 0.08);
+    --button-background-color-active: rgb(255 255 255 / 0.14);
+    --button-background-color-muted: var(--drx-lack-hell);
+    --button-background-color-muted-hover: var(--drx-fuge);
+    --button-background-color-muted-active: var(--drx-kante);
+    --button-background-color-primary-disabled: var(--drx-kante);
+    --button-border-color: var(--drx-kante);
+    --button-border-color-hover: var(--drx-alu);
+    --button-border-radius: 4px;
+    --button-text-color: var(--drx-hell);
+    --button-text-color-primary: #000;
+    --icon-color-information: var(--drx-licht);
+    --info-bar-border-color: var(--drx-fuge);
+    --input-background-color: var(--drx-grund);
+    --input-search-border-radius: 4px;
+    --card-border-color: var(--drx-fuge);
+    --card-box-shadow: none;
+    --table-row-background-color-alternate: var(--drx-lack-hell);
+
+    --popup-background-color: var(--drx-lack);
+    --popup-border-color: var(--drx-fuge);
+    --popup-border-radius: 6px;
+    --popup-box-shadow: 0 12px 32px rgb(0 0 0 / 0.7);
+    --panel-background-color: var(--drx-lack);
+    --panel-text-color: var(--drx-hell);
+    --panel-menuitem-border-radius: 3px;
+    --panel-separator-color: var(--drx-fuge);
+    --panel-menuitem-padding-block: 6px;
+
+    --sidebar-background-color: var(--drx-grund);
+    --sidebar-text-color: var(--drx-hell);
+    --sidebar-border-color: var(--drx-fuge);
+    --chrome-content-separator-color: transparent;
+
+    --toolbox-background-color: var(--drx-grund);
+    --toolbox-background-color-inactive: var(--drx-grund);
+    --toolbox-background-gradient: image(transparent);
+    --toolbox-text-color: var(--drx-hell);
+    --toolbox-text-color-inactive: var(--drx-alu);
+    --toolbar-background-color: var(--drx-grund);
+    --toolbar-text-color: var(--drx-hell);
+    --toolbar-field-background-color: transparent;
+    --toolbar-field-background-color-focus: var(--drx-lack);
+    --toolbar-field-border-color: transparent;
+    --toolbar-field-border-color-focus: transparent;
+    --toolbar-field-text-color: var(--drx-hell);
+    --toolbar-field-text-color-focus: var(--drx-hell);
+    --toolbarbutton-background-color-hover: rgb(255 255 255 / 0.09);
+    --toolbarbutton-background-color-active: rgb(255 255 255 / 0.16);
+    --toolbarbutton-border-radius: 4px;
+    --toolbarbutton-icon-fill: #b3bdc8;
+    --toolbarbutton-icon-fill-attention: var(--drx-licht);
+
+    --tab-background-color: transparent;
+    --tab-background-color-hover: transparent;
+    --tab-background-color-selected: transparent;
+    --tab-text-color: var(--drx-alu);
+    --tab-text-color-hover: var(--drx-hell);
+    --tab-text-color-selected: var(--drx-hell);
+    --tab-border-radius: 0;
+    --tab-icon-fill-loading: var(--drx-licht);
+  }
+}
+
+/* Menüs: sonst kämen hier die Farben vom Desktop-Theme durch */
+@media (prefers-color-scheme: dark) and (not (forced-colors)) {
+  :root:not([lwtheme]) :is(menupopup, panel) {
+    --panel-background-color: var(--drx-lack);
+    --panel-text-color: var(--drx-hell);
+    --panel-border-color: var(--drx-fuge);
+    --menuitem-padding-block: 0.38em;
+    --menuitem-padding-inline: 0.8em;
+    --menuitem-border-radius: 0;
+  }
+  :root:not([lwtheme]) menupopup > :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+    background-color: var(--drx-lack-hell);
+    color: var(--drx-hell);
+    box-shadow: inset 2px 0 var(--drx-licht);
+  }
+}
+
+@media (prefers-color-scheme: dark) and (not (forced-colors)) {
+  :root:not([lwtheme]) moz-page-nav-button {
+    --page-nav-button-border-radius: 3px;
+    --page-nav-button-border-radius-focused: 3px;
+    --page-nav-button-background-color-selected: var(--drx-lack-hell);
+    --page-nav-button-text-color-selected: var(--drx-hell);
+    --page-nav-button-indicator-background-color: var(--drx-licht);
+    --page-nav-button-indicator-width: 2px;
+  }
+}
+
+/* Bibliothek, kleine Fenster und Listen */
+@media (prefers-color-scheme: dark) and (not (forced-colors)) {
+  window:root:not([lwtheme]) {
+    background-color: var(--drx-lack);
+    color: var(--drx-hell);
+
+    & richlistbox {
+      background-color: var(--drx-grund);
+      color: var(--drx-hell);
+      border-color: var(--drx-fuge);
+    }
+    & :is(#placesView, #placesToolbar) {
+      background-color: var(--drx-lack);
+    }
+  }
+  :root:not([lwtheme]) {
+    & tree {
+      background-color: var(--drx-grund);
+      color: var(--drx-hell);
+      border-color: var(--drx-fuge);
+    }
+    & :is(treecol, .tree-columnpicker-button) {
+      background-color: var(--drx-grund);
+      color: var(--drx-alu);
+      border-color: var(--drx-fuge);
+    }
+    & treechildren::-moz-tree-row(multicol, odd) {
+      background-color: transparent;
+    }
+    & treechildren::-moz-tree-row(hover) {
+      background-color: var(--drx-lack);
+    }
+    & treechildren::-moz-tree-row(selected) {
+      background-color: var(--drx-lack-hell);
+    }
+    & treechildren::-moz-tree-row(selected, focus) {
+      background-color: color-mix(in srgb, var(--drx-licht) 24%, var(--drx-grund));
+    }
+    & treechildren::-moz-tree-row(selected, current, focus) {
+      outline-color: transparent;
+    }
+    & :is(treechildren)::-moz-tree-cell-text(selected) {
+      color: var(--drx-hell);
+    }
+    & :is(treechildren)::-moz-tree-image(selected) {
+      color: var(--drx-hell);
+    }
+  }
+}

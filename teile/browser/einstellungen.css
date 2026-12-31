@@ -1,0 +1,187 @@
+/* about:drazyx: ruhige Listen, nur das Licht zeigt, was gewählt ist */
+@font-face {
+  font-family: "Drazyx Saira";
+  font-weight: 100 900;
+  font-stretch: 50% 125%;
+  src: url("chrome://drx/content/saira.woff2") format("woff2");
+}
+:root {
+  --licht: var(--drx-licht, #dfeeff);
+  --nacht: var(--drx-grund, #000);
+  --lack: var(--drx-lack, #0f1215);
+  --lack-hell: var(--drx-lack-hell, #191d22);
+  --fuge: var(--drx-fuge, #272d34);
+  --kante: var(--drx-kante, #3b444e);
+  --alu: var(--drx-alu, #8f9aa6);
+  --hell: var(--drx-hell, #eef4fb);
+  --schein: color-mix(in srgb, var(--drx-schein, var(--licht)) 55%, transparent);
+  --gleiten: cubic-bezier(0.22, 0.8, 0.2, 1);
+  color-scheme: dark;
+  scrollbar-color: var(--kante) transparent;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  display: grid;
+  grid-template-columns: minmax(180px, 230px) minmax(0, 720px);
+  justify-content: center;
+  column-gap: clamp(28px, 6vw, 88px);
+  min-height: 100vh;
+  padding: 0 32px;
+  background: var(--nacht);
+  color: var(--hell);
+  font: 400 15px/1.45 var(--drx-schrift, "Drazyx Saira"), system-ui, sans-serif;
+  font-stretch: 104%;
+  cursor: default;
+  user-select: none;
+}
+button, input, select { font: inherit; font-stretch: inherit; color: inherit; }
+:focus { outline: none; }
+:focus-visible { outline: 1px solid var(--licht); outline-offset: 3px; border-radius: 3px; }
+
+/* ── Links: Bereiche ── */
+nav { position: sticky; top: 0; align-self: start; max-height: 100vh; padding: 52px 0 32px; overflow-y: auto; scrollbar-width: none; }
+nav h1 { padding-left: 14px; font-size: 22px; font-weight: 500; }
+#bereiche { position: relative; display: grid; margin-top: 14px; }
+#bereiche a { padding: 8px 14px; color: var(--alu); text-decoration: none; border-radius: 4px; transition: color 0.18s ease; }
+#bereiche a:is(:hover, [aria-current]) { color: var(--hell); }
+#bereiche::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 20px;
+  background: var(--licht);
+  box-shadow: 0 0 9px var(--schein);
+  transform: translateY(var(--ort, 0));
+  opacity: var(--da, 0);
+  transition: transform 0.34s var(--gleiten), opacity 0.2s ease;
+}
+
+/* ── Eingaben ── */
+input:is([type="search"], [type="text"], [type="url"]), select, textarea {
+  height: 34px;
+  padding: 0 10px;
+  background: var(--lack);
+  border: 1px solid var(--fuge);
+  border-radius: 4px;
+  user-select: text;
+}
+:is(input, select, textarea):focus-visible { outline-offset: -1px; }
+input::placeholder { color: var(--alu); opacity: 0.8; }
+#suche { width: calc(100% - 14px); margin: 18px 0 0 14px; }
+select { max-width: 330px; padding-right: 4px; }
+button { cursor: pointer; }
+.taste { height: 34px; padding: 0 14px; background: none; border: 1px solid var(--fuge); border-radius: 4px; white-space: nowrap; transition: border-color 0.18s ease; }
+.taste:hover { border-color: var(--alu); }
+.taste:disabled { opacity: 0.5; cursor: default; }
+.taste.wichtig { background: var(--licht); border-color: var(--licht); color: #000; font-weight: 500; }
+
+/* ── Rechts: Einstellungen ── */
+main { padding: 52px 0 96px; }
+main h2 { font-size: 26px; font-weight: 500; line-height: 1.2; }
+section { margin-top: 34px; }
+section h3 { font-size: 17px; font-weight: 500; }
+section > .hilfe { max-width: 62ch; margin-top: 3px; }
+.hilfe { color: var(--alu); font-size: 14px; }
+.zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 14px; min-height: 52px; padding: 9px 0; border-bottom: 1px solid var(--fuge); }
+section h3 + .zeile, section .hilfe + .zeile { margin-top: 5px; }
+.zeile:last-child { border-bottom: 0; }
+.zeile:not(.breit) > .regler { grid-column: 3; }
+.zeile.klein { min-height: 42px; padding-left: 20px; }
+.zeile .hilfe { max-width: 58ch; margin-top: 1px; }
+.zeile .fehler { color: #ff8a80; font-size: 14px; }
+.zeile .fehler:empty { display: none; }
+.zeile.breit { grid-template-columns: minmax(0, 1fr) auto; }
+.zeile.breit > .inhalt { grid-column: 1 / -1; margin-top: 8px; }
+.wo { color: var(--alu); font-size: 14px; margin-top: 26px; }
+
+/* Zurück auf den Startwert: taucht nur auf, wenn etwas anders ist */
+.zurueck { width: 26px; height: 26px; padding: 5px; background: none; border: 0; border-radius: 4px; color: var(--alu); opacity: 0; pointer-events: none; transition: opacity 0.18s ease, color 0.18s ease; }
+.anders .zurueck { opacity: 1; pointer-events: auto; }
+.zurueck:hover { color: var(--hell); }
+.zurueck svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.4; }
+
+/* Schalter: Das Licht geht an */
+.schalter { position: relative; width: 40px; height: 20px; padding: 0; background: var(--lack-hell); border: 1px solid var(--kante); border-radius: 10px; transition: border-color 0.2s ease, background-color 0.2s ease; }
+.schalter::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 6px; background: var(--alu); transition: transform 0.24s var(--gleiten), background-color 0.2s ease, box-shadow 0.2s ease; }
+.schalter[aria-checked="true"] { border-color: color-mix(in srgb, var(--licht) 60%, var(--kante)); }
+.schalter[aria-checked="true"]::after { transform: translateX(20px); background: var(--licht); box-shadow: 0 0 9px var(--schein); }
+.zeile:has(.schalter) .text { cursor: pointer; }
+
+/* Auswahl nebeneinander: Das Licht gleitet wie unter den Tabs */
+.auswahl { position: relative; display: flex; margin-right: -12px; }
+.auswahl button { padding: 6px 12px 8px; background: none; border: 0; border-radius: 4px; color: var(--alu); white-space: nowrap; transition: color 0.18s ease; }
+.auswahl button:is(:hover, [aria-checked="true"]) { color: var(--hell); }
+.auswahl::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 1px;
+  width: 100px;
+  height: 2px;
+  background: var(--licht);
+  box-shadow: 0 0 9px var(--schein);
+  transform-origin: 0 50%;
+  transform: translateX(var(--von, 0)) scaleX(var(--breit, 0));
+  transition: transform 0.3s var(--gleiten);
+}
+.auswahl.still::after, .still #bereiche::after { transition: none; }
+.auswahl.gross { margin: 0 0 6px -20px; }
+.auswahl.gross button { padding: 8px 20px 11px; font-size: 17px; }
+
+/* ── Einzelne Zeilen ── */
+.punkte { display: grid; gap: 2px; padding: 0; list-style: none; }
+.punkte li { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; column-gap: 10px; min-height: 36px; }
+.punkte svg { width: 16px; height: 16px; fill: none; stroke: var(--licht); stroke-width: 1.8; }
+.punkte .offen svg { stroke: #ffb340; }
+.punkte .taste { height: 30px; padding: 0 12px; }
+.zahl { font-size: 34px; font-weight: 300; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.reihe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.reihe input { flex: 1 1 160px; min-width: 0; }
+.bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; margin: 4px 0 18px; }
+.bilder button { position: relative; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 6px; background: var(--fuge) center / cover; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hell) 14%, transparent); transition: box-shadow 0.2s ease; }
+.bilder button::after { content: ""; position: absolute; inset: 44% 24px auto; height: 2px; background: var(--f, var(--licht)); opacity: 0; transform: scaleX(0.3); transition: transform 0.34s var(--gleiten), opacity 0.2s ease; }
+.bilder button:is(:hover, :focus-visible)::after { opacity: 1; transform: none; }
+.bilder button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--nacht), 0 0 0 3.5px var(--licht); }
+.bilder button[aria-checked="true"]::after { opacity: 1; transform: scaleX(1.25); }
+.bilder button:first-child { background-image: var(--drx-foto); }
+.bilder .leer { background: none; box-shadow: inset 0 0 0 1px var(--kante); }
+.bilder .leer::before { content: "Eigenes"; position: absolute; inset: auto 0 10px; color: var(--alu); font-size: 13px; }
+.bilder .leer::after { inset: 34% calc(50% - 8px) auto; background: linear-gradient(var(--alu) 0 0) center / 16px 2px no-repeat, linear-gradient(var(--alu) 0 0) center / 2px 16px no-repeat; height: 16px; margin-top: -7px; opacity: 1; transform: none; }
+.bilder .leer:is(:hover, :focus-visible)::before { color: var(--hell); }
+.farben { display: flex; flex-wrap: wrap; gap: 6px 4px; }
+.farben button { display: grid; justify-items: center; gap: 6px; width: 78px; padding: 7px 0; background: none; border: 0; border-radius: 4px; color: var(--alu); font-size: 13px; }
+.farben button::before { content: ""; width: 44px; height: 28px; border-radius: 4px; background: var(--f); box-shadow: 0 0 0 1px var(--kante); transition: box-shadow 0.18s ease; }
+.farben.lichter button::before { height: 3px; margin: 12px 0; border-radius: 2px; box-shadow: 0 0 10px color-mix(in srgb, var(--f) 60%, transparent); }
+.farben button:is(:hover, [aria-checked="true"]) { color: var(--hell); }
+.farben:not(.lichter) button[aria-checked="true"]::before { box-shadow: 0 0 0 1px var(--nacht), 0 0 0 3px var(--licht); }
+.farben.lichter button[aria-checked="true"]::before { height: 5px; margin: 11px 0; }
+.farben { margin-left: -17px; }
+.farben + .farben { margin-top: 10px; }
+.farben + .reihe { margin-top: 12px; }
+.code { flex: 1 1 100%; padding: 9px 11px; background: var(--lack); border: 1px solid var(--fuge); border-radius: 4px; font: 13px/1.4 ui-monospace, monospace; color: var(--alu); overflow-wrap: anywhere; user-select: all; }
+.ergebnis { display: grid; gap: 10px; margin-top: 12px; }
+.ergebnis b { font-weight: 500; }
+.ergebnis p { color: var(--alu); user-select: text; }
+
+#meldung { position: fixed; left: 50%; bottom: 28px; padding: 10px 18px; background: var(--lack-hell); border: 1px solid var(--kante); border-radius: 5px; box-shadow: 0 8px 30px rgb(0 0 0 / 0.5); translate: -50% 0; animation: rein 0.28s var(--gleiten); }
+#meldung button { margin-left: 12px; padding: 0; background: none; border: 0; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes rein { from { opacity: 0; translate: -50% 10px; } }
+
+@media (max-width: 760px) {
+  body { grid-template-columns: minmax(0, 1fr); padding: 0 20px; }
+  nav { position: static; max-height: none; padding: 28px 0 0; }
+  nav h1, #bereiche a { padding-left: 0; white-space: nowrap; }
+  #suche { width: 100%; margin-left: 0; }
+  #bereiche { grid-auto-flow: column; justify-content: start; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+  #bereiche::after { display: none; }
+  main { padding-top: 24px; }
+  .zeile { grid-template-columns: minmax(0, 1fr) auto; }
+  .zeile:not(.breit) > .regler { grid-column: 1 / -1; margin-top: 6px; }
+  .zeile:not(.breit) > .regler > .auswahl { margin-left: -12px; }
+  .zeile:not(.breit):has(> .regler > :is(.schalter, .taste)) { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .zeile:not(.breit) > .regler:has(> :is(.schalter, .taste)) { grid-column: 3; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

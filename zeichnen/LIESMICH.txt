@@ -1,0 +1,15 @@
+Hier entstehen die Bilder für die Startseite. Kein Foto, kein Bildprogramm: Jedes ist ein Python-Programm, das jeden Bildpunkt ausrechnet.
+
+  bash alle.sh                alle neu rechnen und nach teile/bilder packen (dauert ein paar Minuten)
+  bash alle.sh berge meer     nur diese
+  KLEIN=1 python3 berge.py    kleiner Probelauf, das Ergebnis liegt in aus/berge-k.png
+
+Es braucht Python mit numpy, scipy und Pillow, dazu gcc und ffmpeg.
+
+  stift.py       Farben, Rauschen, Bergkämme, Sterne, Leuchten
+  gelaende.py    zeichnet eine Höhenkarte so, wie man sie von einem Punkt aus sieht, mit Licht und Schatten
+  erosion.c      lässt es auf ein Gebirge regnen, bis Rinnen und Grate entstehen
+  baum.py        Tannen als Scherenschnitt
+  packe.py       macht daraus kleine AVIF-Dateien und die Liste teile/browser/DrxBilder.sys.mjs
+
+Ein neues Bild: Datei anlegen, die am Ende fertig("name", bild) aufruft, in packe.py in die LISTE eintragen, alle.sh name starten.

@@ -1,0 +1,133 @@
+# Baut Drazyx aus diesem Quellcode, probiert die Pakete auf Windows und Linux aus und legt fertige Versionen unter „Releases“ ab.
+#
+#   jede Änderung       bauen und ausprobieren
+#   Marke wie v2.6.4    danach unterschreiben (sobald SignPath eingerichtet ist) und veröffentlichen
+name: Bauen
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  pakete:
+    name: Pakete bauen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      setup: ${{ steps.setup.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Passt die Marke zur Version, und steht in CHANGELOG.md etwas dazu?
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)" && python3 veroeffentlichen.py --neues
+      - name: NSIS holen, damit baut man Setups für Windows
+        run: sudo apt-get update -qq && sudo apt-get install -yqq --no-install-recommends nsis
+      - name: Bauen
+        run: python3 veroeffentlichen.py fertig
+      - name: Noch mal bauen, es muss genau dasselbe herauskommen
+        run: |
+          python3 veroeffentlichen.py "$RUNNER_TEMP/nochmal"
+          diff -r fertig "$RUNNER_TEMP/nochmal"
+          sha256sum fertig/*
+      - name: Pakete aufheben
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pakete
+          path: fertig
+          if-no-files-found: error
+      - name: Setup einzeln aufheben, zum Unterschreiben
+        id: setup
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup
+          path: fertig/Drazyx-Setup.exe
+          if-no-files-found: error
+
+  pruefen:
+    name: Ausprobieren auf ${{ matrix.name }}
+    needs: pakete
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, system: windows-2025, befehl: python }
+          - { name: Linux, system: ubuntu-24.04, befehl: xvfb-run -a -s "-screen 0 1600x900x24" python3 }
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pakete
+          path: fertig
+      - name: Installieren, starten, nachsehen, entfernen
+        run: ${{ matrix.befehl }} pruefen.py fertig bilder
+      - name: Fotos aufheben
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fotos-${{ matrix.name }}
+          path: bilder
+
+  veroeffentlichen:
+    name: Veröffentlichen
+    if: github.ref_type == 'tag'
+    needs: [pakete, pruefen]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      actions: read
+      attestations: write
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pakete
+          path: fertig
+      # Diese beiden Schritte ruhen, bis SignPath Drazyx aufgenommen hat und die Angaben dazu in den Einstellungen des Projekts stehen
+      - name: Setup unterschreiben lassen
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: drazyx
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ needs.pakete.outputs.setup }}
+          wait-for-completion-timeout-in-seconds: 14400
+          output-artifact-directory: fertig
+      - name: Windows-Paket mit dem unterschriebenen Setup neu packen
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        run: python3 veroeffentlichen.py fertig windows
+      - name: Nachweis, dass die Dateien aus diesem Quellcode kommen
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: fertig/Drazyx-*
+      - name: Unter Releases ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd fertig && sha256sum Drazyx-* | tee SHA256SUMS)
+          python3 veroeffentlichen.py --neues > "$RUNNER_TEMP/neues.md"
+          gh release create "$GITHUB_REF_NAME" fertig/* --verify-tag --title "Drazyx $(cat VERSION)" --notes-file "$RUNNER_TEMP/neues.md"

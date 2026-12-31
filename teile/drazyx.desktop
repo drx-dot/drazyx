@@ -1,0 +1,23 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Drazyx
+GenericName=Webbrowser
+Comment=Schnell, schlicht, privat
+Exec=@START@ %u
+Icon=@KURZ@
+Terminal=false
+StartupNotify=true
+StartupWMClass=@KURZ@
+Categories=Network;WebBrowser;
+Keywords=Internet;Browser;Web;Surfen;@KURZ@;
+MimeType=text/html;text/xml;application/xhtml+xml;application/vnd.mozilla.xul+xml;x-scheme-handler/http;x-scheme-handler/https;
+Actions=fenster;privat;
+
+[Desktop Action fenster]
+Name=Neues Fenster
+Exec=@START@ --new-window
+
+[Desktop Action privat]
+Name=Neues privates Fenster
+Exec=@START@ --private-window

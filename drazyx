@@ -1,0 +1,112 @@
+#!/bin/bash
+# Startet den Browser Drazyx unter Linux.
+#
+#   drazyx [adresse]      öffnen
+#   drazyx --update       jetzt nach Updates sehen
+#   drazyx --feedback     den Feedback-Knopf mit einem Kanal auf Discord verbinden
+#   drazyx --verteilen    diese Drazyx-Version an alle schicken, die dein Drazyx haben
+#   drazyx --webseite     die Webseite drazyx.de hochladen, mit dieser Version zum Herunterladen
+#   drazyx --schluessel   dem Schlüssel für diese Updates ein Passwort geben oder es ändern
+#   drazyx --entfernen    Drazyx deinstallieren
+#
+# Auf Arch und CachyOS kommt Firefox von pacman. Gab es da ein Update, baut sich Drazyx vor dem Start
+# kurz neu (wenige Sekunden). Auf allen anderen Systemen holt sich Drazyx seine Updates selbst.
+
+KURZ=drazyx
+# So heißt es bei allen, die den Browser schon hatten, als er noch DRX hieß (siehe namen.py)
+[[ ! -d $HOME/.local/lib/drazyx && -d $HOME/.local/lib/drx-browser ]] && KURZ=drx-browser
+ORT="$HOME/.local/lib/$KURZ"
+FIREFOX="${DRX_FIREFOX:-/usr/lib/firefox}"
+
+melde() { # Titel, Text
+  echo "$1. $2"
+  command -v notify-send >/dev/null && notify-send -a "Drazyx" -i "$KURZ" "$1" "$2" 2>/dev/null
+}
+
+wert() { # Datei, Schlüssel: liest eine Zeile aus einer .ini, ohne ein Programm zu starten
+  local z
+  REPLY=
+  [[ -r $1 ]] || return 1
+  while IFS= read -r z; do
+    [[ $z == "$2="* ]] && { REPLY=${z#*=}; return 0; }
+  done <"$1"
+  return 1
+}
+
+laeuft() { pgrep -u "$UID" -f "^$ORT/programm/$KURZ" >/dev/null; }
+
+aelter() { # Ist das installierte Firefox älter als die Technik, die in Drazyx schon steckt?
+  local neu
+  wert "$FIREFOX/application.ini" Version || return 1
+  neu=$REPLY
+  wert "$ORT/programm/browser/application.ini" Version || return 1
+  [[ $neu != "$REPLY" && $(printf '%s\n' "$neu" "$REPLY" | sort -V | head -n 1) == "$neu" ]]
+}
+
+technik() { python3 "$ORT/technik/aktualisieren.py" "$@"; }
+
+entfernen() {
+  local a standard haus=${KURZ%-browser} konfig="${XDG_CONFIG_HOME:-$HOME/.config}" cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+  read -r -p "Drazyx wirklich entfernen? [j/N] " a
+  [[ $a == [jJ]* ]] || exit 0
+  laeuft && { echo "Bitte Drazyx erst schließen."; exit 1; }
+  pkill -u "$UID" -f "^[^ ]*python3? $ORT/technik/aktualisieren.py" 2>/dev/null
+  standard=$(xdg-settings get default-web-browser 2>/dev/null)
+  rm -rf "$ORT" "$HOME/.local/bin/drazyx" "$HOME/.local/share/applications/$KURZ.desktop"
+  [[ $haus == drx ]] && rm -f "$HOME/.local/bin/drx"
+  rm -f "$HOME"/.local/share/icons/hicolor/*/apps/"$KURZ".{png,svg}
+  rm -rf "$cache/drazyx-werkzeug" # das Werkzeug von Cloudflare (siehe feedback.py)
+  update-desktop-database "$HOME/.local/share/applications" 2>/dev/null
+  [[ -f $konfig/mimeapps.list ]] && sed -i "/=$KURZ\.desktop;\?\$/d" "$konfig/mimeapps.list"
+  [[ $standard == "$KURZ.desktop" ]] && command -v kwriteconfig6 >/dev/null &&
+    kwriteconfig6 --file kdeglobals --group General --key BrowserApplication --delete
+  read -r -p "Auch Lesezeichen, Passwörter und Verlauf aus Drazyx löschen? [j/N] " a
+  if [[ $a == [jJ]* ]]; then
+    rm -rf "$konfig/$haus/firefox" "$cache/$haus/firefox"
+    rmdir "$konfig/$haus" "$cache/$haus" 2>/dev/null
+  fi
+  echo "Drazyx ist weg. Deine anderen Browser sind unverändert."
+  [[ $standard == "$KURZ.desktop" ]] && echo "Drazyx war dein Standardbrowser. Wähl in den Systemeinstellungen einen anderen."
+  exit 0
+}
+
+read -r quelle 2>/dev/null <"$ORT/quelle"
+case "$1" in
+  --entfernen) entfernen ;;
+  --feedback) exec python3 "$ORT/technik/feedback.py" "${@:2}" ;;
+  --verteilen) exec python3 "$ORT/technik/feedback.py" verteilen ;;
+  --webseite) exec python3 "$ORT/technik/feedback.py" webseite "${@:2}" ;;
+  --schluessel) exec python3 "$ORT/technik/feedback.py" schluessel ;;
+  --update)
+    laeuft && { echo "Bitte Drazyx erst schließen."; exit 1; }
+    technik --einrichten
+    exit
+    ;;
+esac
+
+if [[ $quelle == system ]]; then
+  ist= version=
+  [[ -r $ORT/stand ]] && read -r ist <"$ORT/stand"
+  [[ -r $ORT/technik/VERSION ]] && read -r version <"$ORT/technik/VERSION"
+  # Ältere Firefox-Versionen übernimmt Drazyx nicht, damit könnte es sein Profil nicht mehr öffnen
+  if wert "$FIREFOX/application.ini" BuildID && [[ $ist != "$REPLY-$version" ]] && ! laeuft && ! aelter; then
+    exec 9>>"$ORT/.sperre"
+    if flock -n 9; then
+      exec 9>&-
+      melde "Drazyx aktualisiert sich" "Dauert nur ein paar Sekunden."
+      technik --einrichten || melde "Drazyx-Update hat nicht geklappt" "Drazyx läuft mit der alten Version weiter. Was los war, steht in $ORT/protokoll.txt"
+    else
+      flock 9 # baut schon jemand, kurz warten
+      exec 9>&-
+    fi
+  fi
+elif [[ -e $ORT/bereit/drx.json ]] && ! laeuft; then
+  technik --tauschen >/dev/null
+fi
+
+if [[ ! -x $ORT/programm/$KURZ ]]; then
+  melde "Drazyx kann nicht starten" "Das Programm fehlt. Führ install.sh noch mal aus."
+  exit 1
+fi
+export XUL_APP_FILE="$ORT/programm/browser/application.ini"
+exec "$ORT/programm/$KURZ" "$@"

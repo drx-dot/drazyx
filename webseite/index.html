@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="de" class="ohne-js">
+<head>
+<meta charset="utf-8">
+<title>Drazyx, der Browser, der dich in Ruhe lässt</title>
+<meta name="description" content="Drazyx blockt Werbung und Tracker, warnt vor nachgemachten Seiten und macht sich beim Spielen klein. Kostenlos für Windows und Linux, ohne Konto.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090e26">
+<meta property="og:title" content="Drazyx, der Browser, der dich in Ruhe lässt">
+<meta property="og:description" content="Blockt Werbung und Tracker, warnt vor nachgemachten Seiten und macht sich beim Spielen klein. Kostenlos für Windows und Linux.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<link rel="canonical" href="{{ADRESSE}}">
+<meta property="og:url" content="{{ADRESSE}}">
+<meta property="og:image" content="{{ADRESSE}}bilder/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="bilder/symbol.svg" type="image/svg+xml">
+<link rel="preload" href="schrift/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<a class="sprung" href="#download">Direkt zum Download</a>
+
+<header id="kopf">
+  <a class="marke" href="#anfang" aria-label="Drazyx, nach oben">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3l4 5-4 5M15 3l-4 5 4 5M5 8h6"/></svg><span>Drazyx</span>
+  </a>
+  <nav aria-label="Seite">
+    <a href="#dabei">Was er noch kann</a>
+    <a class="knopf klein" href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="anfang">
+
+<section class="buehne" id="buehne">
+<div class="halt">
+
+  <i class="schein" id="schein"></i><i class="schein" id="strichschein"></i>
+  <!-- Das Fenster. Am Anfang füllt es alles aus, beim Scrollen wird daraus Drazyx -->
+  <div class="fenster" id="fenster" aria-hidden="true">
+    <div class="motive" id="motive">
+      <img class="motiv da" data-id="gipfel" src="bilder/gipfel.avif" alt="" fetchpriority="high">
+      <i class="dunst" id="dunst"></i>
+    </div>
+    <i class="riss oben"></i><i class="riss unten"></i>
+
+    <div class="innen">
+      <div class="blatt artikel" id="artikel">
+        <div class="text" id="lesetext">
+          <p class="blattname">Höhenwind</p>
+          <h3>Vor Sonnenaufgang auf dem Grat</h3>
+          <img src="bilder/berge-klein.avif" data-src="bilder/berge.avif" alt="">
+          <p>Um vier Uhr klingelt der Wecker, draußen ist es noch schwarz. Eine Stunde später stehen wir über den Wolken, und die ersten Spitzen fangen an zu glühen.</p>
+          <div class="werbung mitte" data-w="1"><b>−70 %</b><span>Nur noch heute! Wirklich! Nur heute!</span></div>
+          <p id="danach">Der Weg ist schmal, aber gut zu gehen. Wer früh losläuft, hat ihn für sich allein und ist zurück, bevor die Hitze kommt.</p>
+        </div>
+        <div class="werbung seite" data-w="2"><b>Dieser eine Trick</b><span>Ärzte sind sprachlos</span><em>Mehr erfahren</em></div>
+        <div class="werbung oben" data-w="0"><b>Glückwunsch! Du bist Besucher Nummer 1.000.000</b><span>Jetzt Gewinn abholen</span></div>
+        <div class="kekse" data-w="3"><p><b>Deine Privatsphäre ist uns wichtig</b>Wir und unsere 847 Partner möchten gern alles über dich wissen.</p><span>Alle akzeptieren</span></div>
+      </div>
+
+      <div class="blatt anmelden" id="anmelden">
+        <div class="maske">
+          <b>Anmelden</b>
+          <span class="feld">Name</span><span class="feld">Passwort</span><span class="tu">Anmelden</span>
+          <small>Gratis-Geschenk wartet noch 04:59</small>
+        </div>
+        <div class="warnung" id="warnung">
+          <svg viewBox="0 0 48 44" fill="none"><path d="M24 4 45 41H3z"/><path d="M24 17v12M24 34.2v.6"/></svg>
+          <h3>Das ist nicht Steam</h3>
+          <p>Die Adresse sieht nur so ähnlich aus. Mit solchen Seiten werden Konten geklaut. Gib hier kein Passwort ein.</p>
+          <dl><dt>Hier bist du</dt><dd>steamcommun<mark>l</mark>ty.com</dd><dt>Echt ist</dt><dd class="echt">steamcommun<mark>i</mark>ty.com</dd></dl>
+          <div><span class="nein">Ich kenne die Seite</span><span class="ja">Weg hier</span></div>
+        </div>
+      </div>
+
+      <div class="blatt laden" id="laden">
+        <div class="ware"><div class="bildfeld"><svg viewBox="0 0 120 120"><path d="M24 74V62a36 36 0 0 1 72 0v12"/><rect x="16" y="70" width="18" height="30" rx="8"/><rect x="86" y="70" width="18" height="30" rx="8"/></svg></div>
+        <div><p class="blattname">Tonhaus</p><h3>Kopfhörer Nr. 7</h3><p class="preis">89,00 €</p><p>Angemeldet als <b>gast_4711</b></p></div></div>
+        <ul class="spuren"><li>14 Cookies</li><li>1 Anmeldung</li><li>6 Seiten im Verlauf</li></ul>
+      </div>
+      <i class="wisch" id="wisch"></i>
+
+      <div class="blatt studio" id="studio"><img src="bilder/coupe-klein.avif" data-src="bilder/coupe.avif" alt=""><div id="studiotext"><p>Studio Nord</p><h3>Modell R</h3><span>Die Linie zuerst, dann der Rest.</span></div></div>
+    </div>
+
+    <div class="oben" id="leisten">
+      <div class="tabs">
+        <span class="tab a"><svg viewBox="0 0 16 16"><path d="M1 3l4 5-4 5M15 3l-4 5 4 5M5 8h6"/></svg><b>Neuer Tab</b><i>×</i></span>
+        <span class="tab b" id="tabB"><u></u><b id="tabname">Höhenwind</b><i>×</i></span>
+        <span class="plus" id="plus"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></span>
+        <span class="licht" id="tablicht"></span>
+        <span class="griffe"><svg viewBox="0 0 16 16"><path d="M3 8.5h10"/></svg><svg viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z"/></svg><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></span>
+      </div>
+      <div class="zeile">
+        <span class="bild"><svg viewBox="0 0 16 16"><path d="M14 8H2.5M7 3 2 8l5 5"/></svg></span>
+        <span class="bild"><svg viewBox="0 0 16 16"><path d="M13.5 8A5.5 5.5 0 1 1 11.6 3.8M13.5 2v3.4h-3.4"/></svg></span>
+        <span class="adresse"><svg class="schild" viewBox="0 0 16 16"><path d="M8 1.5 13.5 3.500v4c0 3.5-2.3 6-5.5 7-3.2-1-5.5-3.5-5.5-7v-4z"/></svg><span id="adresse"></span><i id="ladelicht"></i></span>
+        <span class="bild"><svg viewBox="0 0 16 16"><path d="M8.3 1.500c.4 2.6-3.8 4.3-3.8 8a3.7 3.7 0 0 0 7.3.7c.3-1.7-.6-2.9-1.4-3.9-.2 1-.7 1.6-1.3 1.8.5-2.5-.1-4.9-.8-6.600z"/></svg></span>
+        <span class="bild"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></span>
+      </div>
+    </div>
+    <i class="glut" id="glut"></i><i class="rahmen" id="rahmen"></i>
+  </div>
+
+  <!-- Schriftzug und Lichtleiste: erst das Titelbild, dann die Startseite im Fenster -->
+  <div class="gruppe" id="gruppe">
+    <svg class="wort" viewBox="0 0 449 56" role="img" aria-label="Drazyx"><path d="M2 2.500H36L52 18.500v19L36 53.500H2M2.5 13v30"/><path d="M74.5 56V13M72 2.500h38l14 14v3l-13 13H84M106 33l18 23"/><path d="M146.5 56V18.500l16-16h16l16 16V56M157 36h27"/><path d="M218 2.500h49L221 53.500h49"/><path d="M288 1l25 27 25-27M313 28v28"/><path d="M354 1l25 27-25 27M447 1l-25 27 25 27M379 28h43"/></svg>
+    <div class="strich" id="strich">
+      <svg class="arm" viewBox="0 0 60 132" aria-hidden="true"><path d="M2 1 58.5 66 2 131"/></svg><i class="linie" aria-hidden="true"></i><svg class="arm rechts" viewBox="0 0 60 132" aria-hidden="true"><path d="M2 1 58.5 66 2 131"/></svg>
+      <h1 id="titel">Der Browser, der dich in Ruhe lässt</h1>
+      <p class="platz" aria-hidden="true">Mit DuckDuckGo suchen oder Adresse eingeben</p>
+    </div>
+    <div class="unter">
+      <div class="los" id="los">
+        <p class="knoepfe">
+        <a class="knopf" data-fuer="windows" href="download/Drazyx-Setup.exe" download>Für Windows herunterladen</a>
+        <a class="knopf zwei" data-fuer="linux" href="download/Drazyx-Linux.zip" download>Für Linux herunterladen</a>
+      </p>
+        <p class="klein" data-hinweis>Kostenlos und ohne Konto. Für Windows 10 und 11 ({{MB_WINDOWS}} MB) und Linux ({{MB_LINUX}} MB).</p>
+      </div>
+      <p class="ziele" aria-hidden="true">
+        <span><svg viewBox="0 0 16 16"><path d="M5 3.5 12 8l-7 4.500z"/></svg>YouTube</span>
+        <span><svg viewBox="0 0 16 16"><path d="M2.5 3h11v7.500h-6L4.5 13v-2.500h-2z"/></svg>Discord</span>
+        <span><svg viewBox="0 0 16 16"><path d="M8 8h.01M5.5 5.500a3.5 3.5 0 0 0 0 5M10.5 5.500a3.5 3.5 0 0 1 0 5M3.3 3.300a6.6 6.6 0 0 0 0 9.400M12.7 3.300a6.6 6.6 0 0 1 0 9.4"/></svg>Twitch</span>
+        <span><svg viewBox="0 0 16 16"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg>GitHub</span>
+        <span><svg viewBox="0 0 16 16"><path d="M8 4.500C6.5 3.3 4.5 3 2 3v9c2.5 0 4.5.3 6 1.5 1.5-1.2 3.5-1.5 6-1.500V3c-2.5 0-4.5.3-6 1.500v9"/></svg>Wikipedia</span>
+      </p>
+    </div>
+  </div>
+
+  <p class="weiter" id="weiter" aria-hidden="true"><span>Scroll, dann baut er sich zusammen</span><i></i></p>
+
+  <!-- Was gerade dazukommt -->
+  <div class="szenen">
+    <article class="szene" data-von="1.02" data-bis="1.95">
+      <h2>Tabs, Adresse, fertig</h2>
+      <p>Mehr braucht es oben nicht. Wo du gerade bist, zeigt dir eine Linie aus Licht. Auf Webseiten nimmt sie deren Farbe an.</p>
+    </article>
+    <article class="szene" data-von="2.1" data-bis="3.75">
+      <h2>Sieht aus, wie du willst</h2>
+      <p>14 Bilder sind dabei, dein eigenes geht auch. Licht und Rahmen ziehen von allein mit, genau wie diese ganze Seite. Such dir eins aus:</p>
+      <div class="auswahl" id="auswahl" role="group" aria-label="Bild aussuchen"></div>
+    </article>
+    <article class="szene" data-von="3.95" data-bis="5.2">
+      <h2>Werbung fliegt raus</h2>
+      <p>Anzeigen, Tracker und Cookie-Banner blockt Drazyx ab dem ersten Start. Einstellen musst du dafür nichts.</p>
+    </article>
+    <article class="szene" data-von="5.4" data-bis="6.55">
+      <h2>Er merkt, wenn dich jemand reinlegen will</h2>
+      <p>Ein l statt einem i, und dein Konto ist weg. Drazyx vergleicht jede Adresse mit rund 70 Marken und zehntausenden gemeldeten Betrugsseiten. Das passiert nur auf deinem PC.</p>
+    </article>
+    <article class="szene" data-von="6.75" data-bis="7.8">
+      <h2>Ein Tab, der alles vergisst</h2>
+      <p>Strg+Umschalt+X öffnet einen Wegwerf-Tab. Schließt du ihn, sind Cookies, Anmeldung und Verlauf gelöscht.</p>
+    </article>
+    <article class="szene" data-von="7.98" data-bis="8.72">
+      <h2>Randlos</h2>
+      <p>Strg+F11, und die Seite bekommt das ganze Fenster. Mit der Maus oben am Rand kommen die Leisten zurück.</p>
+    </article>
+    <article class="szene mittig" data-von="9.2" data-bis="10.5">
+      <h2>Im Spiel macht er sich klein</h2>
+      <p>Läuft ein Spiel, schickt Drazyx Tabs im Hintergrund früher schlafen und lässt Updates warten. Dann bleibt mehr für dein Spiel übrig.</p>
+      <dl class="speicher" id="speicher">
+        <div><dt>Firefox</dt><dd><i></i><b>2,2 GB</b></dd></div>
+        <div class="wir"><dt>Drazyx</dt><dd><i></i><b>0,6 GB</b></dd></div>
+      </dl>
+      <p class="klein">Arbeitsspeicher mit zehn großen Webseiten, nachdem die Tabs eingeschlafen sind. Selbst gemessen unter Linux.</p>
+    </article>
+  </div>
+</div>
+</section>
+
+<section class="dabei" id="dabei">
+  <h2>Auch dabei</h2>
+  <ul>
+    <li><i></i><h3>Passwörter hinter Schloss</h3><p>Ein Hauptpasswort verschlüsselt sie. Nach 15 Minuten Pause sperren sie sich von allein.</p></li>
+    <li><i></i><h3>Umzug aus dem alten Browser</h3><p>Lesezeichen, Verlauf und Passwörter kommen mit, zum Beispiel aus Chrome, Edge oder Firefox.</p></li>
+    <li><i></i><h3>Falsche Captchas laufen ins Leere</h3><p>Legt dir eine Seite heimlich einen Befehl in die Zwischenablage, fliegt er wieder raus.</p></li>
+    <li><i></i><h3>Vorsicht bei Downloads</h3><p>Bei Programmen von Fremden fragt Drazyx nach, bevor du sie startest.</p></li>
+    <li><i></i><h3>Suche ohne Google</h3><p>DuckDuckGo ist eingestellt. Adressen schlägt Drazyx verschlüsselt nach, da kann dein Anbieter nicht mitlesen.</p></li>
+    <li><i></i><h3>Updates von allein</h3><p>Neue Firefox-Technik kommt direkt von Mozilla. Eingesetzt wird sie, wenn du den Browser schließt.</p></li>
+    <li><i></i><h3>Alle Firefox-Erweiterungen</h3><p>Unter Drazyx steckt Firefox, deshalb laufen Add-ons ganz normal.</p></li>
+    <li><i></i><h3>Keine Daten über dich</h3><p>Kein Konto, keine Telemetrie. Welche Seiten du besuchst, erfährt Drazyx nicht.</p></li>
+  </ul>
+</section>
+
+<section class="download" id="download">
+  <div class="himmel" aria-hidden="true"><img src="bilder/berge-klein.avif" data-src="bilder/berge.avif" alt=""></div>
+  <div class="strich">
+    <svg class="arm" viewBox="0 0 60 132" aria-hidden="true"><path d="M2 1 58.5 66 2 131"/></svg><i class="linie" aria-hidden="true"></i><svg class="arm rechts" viewBox="0 0 60 132" aria-hidden="true"><path d="M2 1 58.5 66 2 131"/></svg>
+    <h2>Hol dir Drazyx</h2>
+  </div>
+  <p class="knoepfe">
+        <a class="knopf" data-fuer="windows" href="download/Drazyx-Setup.exe" download>Für Windows herunterladen</a>
+        <a class="knopf zwei" data-fuer="linux" href="download/Drazyx-Linux.zip" download>Für Linux herunterladen</a>
+      </p>
+  <p class="klein" data-hinweis>Kostenlos und ohne Konto. Für Windows 10 und 11 ({{MB_WINDOWS}} MB) und Linux ({{MB_LINUX}} MB).</p>
+
+  <div class="anleitung">
+    <div id="fuer-windows">
+      <h3>So geht es auf Windows</h3>
+      <ol>
+        <li>Öffne die <b>Drazyx-Setup.exe</b> aus deinen Downloads. Hält dein Browser sie zurück, klick auf <b>Behalten</b>.</li>
+        <li>Zeigt Windows eine blaue Warnung, klick auf <b>Weitere Informationen</b> und dann auf <b>Trotzdem ausführen</b>. Beides kommt, weil Drazyx neu ist und noch keine Signatur hat.</li>
+        <li>Klick auf <b>Installieren</b>. Das Setup lädt dabei rund 110 MB von Mozilla.</li>
+      </ol>
+      <p class="klein">Ist in Windows 11 die „Intelligente App-Steuerung“ eingeschaltet, lässt sie Drazyx noch nicht zu.</p>
+    </div>
+    <div id="fuer-linux">
+      <h3>So geht es auf Linux</h3>
+      <p>Lade die Zip, öffne ein Terminal im Download-Ordner und starte:</p>
+      <div class="befehl"><code id="befehl">unzip -o Drazyx-Linux.zip &amp;&amp; bash drazyx/install.sh</code><button type="button" id="kopiere">Kopieren</button></div>
+      <p class="klein">Getestet auf Arch, CachyOS und Ubuntu mit 64 Bit. Admin-Rechte braucht es nur, wenn auf Arch das Paket firefox fehlt.</p>
+    </div>
+  </div>
+
+  <details>
+    <summary>Datei prüfen</summary>
+    <p>Mit diesen Prüfsummen (SHA-256) siehst du, ob deine Datei echt ist. Gebaut hat sie GitHub aus dem <a href="https://github.com/drx-dot/drazyx">offenen Quellcode</a>.</p>
+    <dl><dt>Drazyx-Setup.exe</dt><dd>{{SHA_WINDOWS}}</dd><dt>Drazyx-Linux.zip</dt><dd>{{SHA_LINUX}}</dd></dl>
+  </details>
+</section>
+</main>
+
+<footer id="fuss">
+  <p>Version {{VERSION}} vom {{DATUM}}. Freie Software unter der MPL 2.0, der <a href="https://github.com/drx-dot/drazyx">Quellcode</a> liegt auf GitHub. Die Technik darunter ist Firefox, Drazyx ist aber kein Produkt von Mozilla.</p>
+  <p>Diese Seite setzt keine Cookies und lädt nichts von fremden Servern.</p>
+  <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
+</footer>
+
+<p class="meldung" id="meldung" role="status"></p>
+<script src="seite.js"></script>
+</body>
+</html>

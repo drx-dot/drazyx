@@ -1,0 +1,13 @@
+{
+  // Bauplan für den Briefkasten bei Cloudflare. drazyx --feedback stellt ihn damit auf.
+  "name": "drazyx-feedback",
+  "main": "briefkasten.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": { "enabled": false }, // keine Protokolle, wer etwas geschickt hat
+  "assets": { "directory": "dateien" }, // darin liegen unter updates/ die neuen Drazyx-Versionen für alle
+  "durable_objects": { "bindings": [{ "name": "ZAEHLER", "class_name": "Zaehler" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Zaehler"] }]
+}
