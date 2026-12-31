@@ -122,7 +122,7 @@ Danach bringt `drazyx --verteilen` jede neue Version auch auf die Webseite. Die 
 
 Was sich mit jeder Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
-`python3 veroeffentlichen.py` baut alle Pakete in den Ordner `fertig`. Es braucht dafür nur Python und das Programm `makensis` (Paket `nsis`). Aus demselben Stand kommen überall genau dieselben Dateien heraus, Bit für Bit. So lässt sich nachprüfen, dass in den Downloads nichts anderes steckt als dieser Quellcode.
+`python3 veroeffentlichen.py` baut alle Pakete in den Ordner `fertig`. Es braucht dafür nur Python und das Programm `makensis` (Paket `nsis`). Aus demselben Stand kommt überall genau dasselbe Setup heraus, Bit für Bit. Auch in den Zip-Dateien steckt immer dasselbe, nur gepackt sind sie je nach Rechner etwas anders. So lässt sich nachprüfen, dass die Downloads nichts anderes enthalten als diesen Quellcode.
 
 Nach jeder Änderung macht GitHub das von allein (`.github/workflows/bauen.yml`): Es baut die Pakete, installiert sie auf einem echten Windows und einem echten Linux, startet Drazyx, sieht nach, ob alles geht, und entfernt es wieder. Fertige Versionen landen danach unter [Releases](https://github.com/drx-dot/drazyx/releases). Dass eine Datei wirklich von dort kommt, zeigt `gh attestation verify Drazyx-Setup.exe --repo drx-dot/drazyx`.
 

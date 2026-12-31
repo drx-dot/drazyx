@@ -9,8 +9,9 @@
   Drazyx-Setup.exe     für Windows (braucht das Programm makensis)
   Drazyx-Windows.zip   das Setup mit Anleitung, zum Verschicken
 
-Aus demselben Stand in Git kommen überall genau dieselben Dateien heraus. So kann jeder nachprüfen, dass in den fertigen
-Paketen nichts anderes steckt als dieser Quellcode. Auf GitHub baut sie .github/workflows/bauen.yml.
+Aus demselben Stand in Git kommt überall genau dasselbe Setup heraus. So kann jeder nachprüfen, dass darin nichts anderes
+steckt als dieser Quellcode. Auch der Inhalt der Zip-Dateien ist immer gleich, nur packt sie nicht jedes Python gleich klein.
+Auf GitHub macht das .github/workflows/bauen.yml.
 
 So kommt eine neue Version zu allen, die Drazyx schon haben:
   1. In VERSION die Nummer erhöhen (2.0 -> 2.1) und dieses Skript starten.
