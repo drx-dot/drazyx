@@ -1,21 +1,24 @@
-# Baut Drazyx aus diesem Quellcode, probiert die Pakete auf Windows und Linux aus und legt fertige Versionen unter „Releases“ ab.
+# Baut Drazyx aus diesem Quellcode und probiert die Pakete auf Windows und Linux aus, nach jeder Änderung von allein.
 #
-#   jede Änderung       bauen und ausprobieren
-#   Marke wie v2.6.4    danach unterschreiben (sobald SignPath eingerichtet ist) und veröffentlichen
+# Veröffentlicht wird nur von Hand: auf GitHub „Actions“, links „Bauen“, rechts „Run workflow“ und das Häkchen setzen.
+# Klappt alles, liegt die Version danach unter „Releases“. Ihre Nummer steht in VERSION, was neu ist in CHANGELOG.md.
 name: Bauen
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      veroeffentlichen:
+        description: Diese Version unter „Releases“ veröffentlichen
+        type: boolean
 
 permissions: {}
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+concurrency: # Kommt eine neue Änderung, ist der Bau davor egal. Ein Veröffentlichen läuft immer zu Ende
+  group: ${{ inputs.veroeffentlichen && 'veroeffentlichen' || github.ref }}
+  cancel-in-progress: ${{ !inputs.veroeffentlichen }}
 
 jobs:
   pakete:
@@ -30,9 +33,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Passt die Marke zur Version, und steht in CHANGELOG.md etwas dazu?
-        if: github.ref_type == 'tag'
-        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)" && python3 veroeffentlichen.py --neues
+      - name: Kann diese Version veröffentlicht werden?
+        if: inputs.veroeffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$(cat VERSION)" > /dev/null 2>&1; then
+            echo "::error::Version $(cat VERSION) gibt es schon. Erst die Nummer in VERSION erhöhen."
+            exit 1
+          fi
+          python3 veroeffentlichen.py --neues
       - name: NSIS holen, damit baut man Setups für Windows
         run: sudo apt-get update -qq && sudo apt-get install -yqq --no-install-recommends nsis
       - name: Bauen
@@ -88,7 +98,7 @@ jobs:
 
   veroeffentlichen:
     name: Veröffentlichen
-    if: github.ref_type == 'tag'
+    if: inputs.veroeffentlichen && github.ref == 'refs/heads/main'
     needs: [pakete, pruefen]
     runs-on: ubuntu-24.04
     timeout-minutes: 300
@@ -130,4 +140,4 @@ jobs:
         run: |
           (cd fertig && sha256sum Drazyx-* | tee SHA256SUMS)
           python3 veroeffentlichen.py --neues > "$RUNNER_TEMP/neues.md"
-          gh release create "$GITHUB_REF_NAME" fertig/* --verify-tag --title "Drazyx $(cat VERSION)" --notes-file "$RUNNER_TEMP/neues.md"
+          gh release create "v$(cat VERSION)" fertig/* --target "$GITHUB_SHA" --title "Drazyx $(cat VERSION)" --notes-file "$RUNNER_TEMP/neues.md"
