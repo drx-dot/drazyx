@@ -198,7 +198,7 @@ export const DrxFenster = {
     const male = ({ breite, unten }) => {
       const da = masse(leiste);
       licht.style.width = `${breite}px`;
-      licht.style.transform = `translate(${links.ort - da.left}px, ${unten - 3 - da.top}px) scaleX(${(rechts.ort - links.ort) / breite})`;
+      licht.style.transform = `translate(${links.ort - da.left}px, ${unten - 4 - da.top}px) scaleX(${(rechts.ort - links.ort) / breite})`;
     };
 
     const schritt = jetzt => {

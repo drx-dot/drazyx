@@ -15,7 +15,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   DrxTresor: "chrome://drx/content/DrxTresor.sys.mjs",
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
   istBefehl: "chrome://drx/content/DrxBefehle.sys.mjs",
-  siehtSoAus: "chrome://drx/content/DrxBefehle.sys.mjs",
+  vielleicht: "chrome://drx/content/DrxBefehle.sys.mjs",
 });
 
 const AN = "drx.wache";
@@ -332,7 +332,7 @@ export const DrxWache = {
     siehtNach ||= setTimeout(async () => {
       siehtNach = 0;
       const { browser: wo, frage: istFalle } = kopierer, befehl = inAblage();
-      if (!lazy.siehtSoAus(befehl)) return;
+      if (!lazy.vielleicht(befehl)) return;
       const keineAntwort = new Promise(weiter => setTimeout(weiter, 1000)).then(() => lazy.istBefehl(befehl));
       if (!(await Promise.race([istFalle(befehl), keineAntwort]).catch(() => lazy.istBefehl(befehl)))) return;
       // Was du seitdem selbst kopiert hast, bleibt

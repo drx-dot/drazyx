@@ -23,6 +23,7 @@ import schluessel
 HIER = Path(__file__).resolve().parent
 VERSION = (HIER / "VERSION").read_text().strip()
 DOMAIN = "drazyx.de"
+QUELLCODE = "https://github.com/drx-dot/drazyx"
 ABLAGE = schluessel.ORT.parent / "webseite.json"
 MONATE = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split()
 FELDER = {  # was ins Impressum gehört: die Frage dazu, und woran man merkt, dass etwas fehlt
@@ -86,6 +87,14 @@ def baue(ziel, setup, linux, impressum):
     (ziel / "download").mkdir()
     (ziel / "download/Drazyx-Setup.exe").write_bytes(setup)
     (ziel / "download/Drazyx-Linux.zip").write_bytes(linux)
+    # Hier sehen Leute nach, die eine Sicherheitslücke gefunden haben (RFC 9116). Mit jeder neuen Version verlängert sich das Datum
+    (ziel / ".well-known").mkdir()
+    (ziel / ".well-known/security.txt").write_text(
+        f"Contact: {QUELLCODE}/security/advisories/new\n"
+        f"Expires: {time.strftime('%Y-%m-%dT00:00:00Z', time.gmtime(time.time() + 360 * 86400))}\n"
+        f"Preferred-Languages: de, en\nPolicy: {QUELLCODE}/blob/main/SECURITY.md\nCanonical: https://{DOMAIN}/.well-known/security.txt\n",
+        "utf-8",
+    )
 
     heute = time.localtime()
     werte = {

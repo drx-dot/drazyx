@@ -726,7 +726,7 @@ export const BEREICHE = [
       {
         titel: "Einstellungen",
         inhalt: [
-          { id: "sichern", art: "eigen", titel: "Alle Einstellungen als Datei", hilfe: "Ohne Passwörter, Verlauf und Lesezeichen. Dein Bild ist dabei. Lade nur Dateien, die von dir sind, denn sie können auch Schutz ausschalten.", namen: [] },
+          { id: "sichern", art: "eigen", titel: "Alle Einstellungen als Datei", hilfe: "Ohne Passwörter, Verlauf und Lesezeichen. Dein Bild ist dabei. Würde eine Datei Schutz ausschalten, fragt Drazyx vorher.", namen: [] },
           { id: "alleszurueck", art: "eigen", titel: "Alles auf Anfang", hilfe: "Setzt jede Einstellung auf dieser Seite zurück. Passwörter, Lesezeichen und Verlauf bleiben.", namen: [] },
         ],
       },
@@ -749,7 +749,7 @@ export const BEREICHE = [
         ohneSuche: true,
         inhalt: [
           [null, "Neuer Name", "DRX heißt jetzt Drazyx. Lesezeichen, Passwörter und Einstellungen sind geblieben.", "", { zeigen: () => Drx.hiessDrx }],
-          [({ geh }) => geh("sicher"), "Böse Seiten kommen nicht mehr so weit", "Dauernd etwas kopieren bremst Drazyx nicht mehr aus, Passwörter durchprobieren verrät nichts mehr, und bei Downloads ohne Ende ist nach 30 Schluss.", "Ansehen"],
+          [({ geh }) => geh("sicher"), "Böse Seiten kommen nicht mehr so weit", "Sie erkennen Drazyx nicht mehr, sondern sehen einen normalen Firefox. Untergeschobene Befehle und getarnte Archive fallen besser auf, und bei Downloads ohne Ende ist nach 30 Schluss.", "Ansehen"],
           [({ geh }) => geh("aussehen"), "Licht in der Farbe der Webseite", "YouTube leuchtet rot, Twitch lila. Und während eine Seite lädt, läuft das Licht an der Adressleiste mit.", "Ansehen"],
           [() => DrxRandlos.schalte(), "Randlos", "Die Webseite bekommt das ganze Fenster, die Leisten kommen mit der Maus. Strg+F11 schaltet hin und her.", "Ausprobieren"],
           [({ win }) => DrxWegwerf.oeffne(win), "Wegwerf-Tab", "Ein Tab, der mit den anderen nichts teilt und beim Schließen alles vergisst. Tasten: Strg+Umschalt+X.", "Ausprobieren"],
@@ -815,6 +815,29 @@ const BEIM_LADEN = {
   },
 };
 
+/** Damit würde eine Einstellungsdatei Schutz ausschalten oder jemand Fremdem vertrauen. So etwas kommt nur nach einer Frage hinein. */
+const aus = wert => !wert, gefuellt = wert => !!wert;
+const SCHWAECHER = {
+  [NEUER_TAB]: wert => /^https?:/.test(wert),
+  "browser.contentblocking.category": wert => wert == "standard",
+  "privacy.globalprivacycontrol.enabled": aus,
+  "network.trr.mode": wert => wert == 5,
+  "network.trr.uri": wert => !Object.values(DNS).some(d => d.uri == wert),
+  "network.preconnect": gefuellt,
+  "drx.tresor.pause": aus,
+  "drx.wache": aus,
+  "drx.wache.passwort": aus,
+  "drx.wache.bekannt": gefuellt,
+  "drx.falle": aus,
+  "drx.lader": aus,
+  "drx.lader.bekannt": gefuellt,
+  "dom.security.https_only_mode": aus,
+  "browser.safebrowsing.malware.enabled": aus,
+  "browser.safebrowsing.phishing.enabled": aus,
+  "browser.safebrowsing.downloads.enabled": aus,
+  "pdfjs.enableScripting": gefuellt,
+};
+
 export const DrxEinstellungen = {
   neuerTab,
 
@@ -859,24 +882,41 @@ export const DrxEinstellungen = {
   },
 
   /** Nur bekannte Einstellungen mit passenden Werten. Eine fremde oder kaputte Datei soll nichts anderes verstellen können. */
-  async lade(text) {
+  liesDatei(text) {
     let daten = null;
     try {
       daten = JSON.parse(text);
     } catch {}
-    if (!daten?.drx || !daten.werte || typeof daten.werte != "object") return "Das ist keine Datei mit Drazyx-Einstellungen.";
+    if (!daten?.drx || !daten.werte || typeof daten.werte != "object") return null;
     const erlaubt = new Set([...ALLE.flatMap(e => e.namen), ...DAZU]);
-    if (typeof daten.bild == "string" && daten.bild) await Drx.nimmBild(daten.bild).catch(console.error);
-    for (const [n, wert] of Object.entries(daten.werte)) {
+    const werte = Object.entries(daten.werte).filter(([n, wert]) => {
       const soll = startwert(n) ?? hol(n);
-      if (!erlaubt.has(n) || !["boolean", "number", "string"].includes(typeof wert)) continue;
-      if ((soll !== undefined && typeof soll != typeof wert) || (MOEGLICH[n] && !MOEGLICH[n].includes(wert))) continue;
+      if (!erlaubt.has(n) || !["boolean", "number", "string"].includes(typeof wert)) return false;
+      return (soll === undefined || typeof soll == typeof wert) && (!MOEGLICH[n] || MOEGLICH[n].includes(wert));
+    });
+    // Was hier schon so eingestellt ist, macht nichts schlechter
+    const schwaecher = werte.filter(([n, wert]) => SCHWAECHER[n]?.(wert) && hol(n) !== wert).map(([n]) => n);
+    return { werte, schwaecher, bild: typeof daten.bild == "string" ? daten.bild : "" };
+  },
+
+  /** „Nur HTTPS“ aus, DNS-Anbieter: https://…: So steht es in der Frage. */
+  inWorten({ werte, schwaecher }) {
+    const zeilen = schwaecher.map(n => {
+      const wert = werte.find(w => w[0] == n)[1], { titel } = ALLE.find(e => e.namen.includes(n));
+      return typeof wert == "string" && n != "browser.contentblocking.category" ? `${titel}: ${wert}` : `„${titel}“ geht ${wert === true ? "an" : "aus"}`;
+    });
+    return [...new Set(zeilen)];
+  },
+
+  async lade({ werte, schwaecher, bild }, auchSchwaecher = false) {
+    if (bild) await Drx.nimmBild(bild).catch(console.error);
+    for (const [n, wert] of werte) {
+      if (!auchSchwaecher && schwaecher.includes(n)) continue;
       if (n in BEIM_LADEN) await BEIM_LADEN[n](wert);
       else leg(n, wert);
     }
     neuerTab();
     await Drx.melde();
-    return "";
   },
 
   /** Was so ist wie am Anfang, fehlt im Code. So bleibt er kurz. */

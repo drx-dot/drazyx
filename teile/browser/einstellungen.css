@@ -93,6 +93,10 @@ section h3 + .zeile, section .hilfe + .zeile { margin-top: 5px; }
 .zeile .hilfe { max-width: 58ch; margin-top: 1px; }
 .zeile .fehler { color: #ff8a80; font-size: 14px; }
 .zeile .fehler:empty { display: none; }
+.nachfrage { grid-column: 1 / -1; margin: 10px 0 4px; padding: 13px 16px 15px; background: var(--lack); border: 1px solid #ff8a80; border-radius: 4px; }
+.nachfrage:empty { display: none; }
+.nachfrage ul { margin: 7px 0 13px; padding-left: 20px; }
+.nachfrage li { overflow-wrap: anywhere; }
 .zeile.breit { grid-template-columns: minmax(0, 1fr) auto; }
 .zeile.breit > .inhalt { grid-column: 1 / -1; margin-top: 8px; }
 .wo { color: var(--alu); font-size: 14px; margin-top: 26px; }

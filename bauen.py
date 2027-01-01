@@ -371,6 +371,33 @@ def richte_module(gre, app):
             app.d[name] = re.sub(r'"((?:resource|moz-src)://[^"]*/([\w.-]+\.sys\.mjs))"', ort_von, app.d[name].decode()).encode()
 
 
+SICHTBAR = re.compile(r"chrome/browser/(content/(browser|branding)|skin/classic/browser)/|contentaccessible/")
+
+
+def aussen(name, daten):
+    """Was eine Webseite von dieser Datei mitbekäme: von Stilvorlagen und Skripten alles, von Bildern nur die Größe."""
+    if name.endswith((".css", ".js", ".mjs")):
+        return daten
+    if name.endswith(".png"):
+        return daten[16:24]
+    if name.endswith(".svg"):
+        m = masse_von(daten)
+        if m.keys() >= {"width", "height"}:
+            return m["width"], m["height"]
+        x, y, breite, hoehe = (float(z) for z in m.get("viewBox", "0 0 1 1").replace(",", " ").split())
+        return m.get("width"), m.get("height"), round(breite / hoehe, 4)
+    return None
+
+
+def verraeter(u, vorher):
+    """Manche Dateien im Browser dürfen auch Webseiten laden. Dort muss Drazyx von außen aussehen wie Firefox,
+    sonst könnten sie ihn daran erkennen, und das wäre bei einem kleinen Browser fast so gut wie ein Name."""
+    return [
+        name for name, alt in vorher.items()
+        if u.d.get(name) is not alt and (name not in u.d or aussen(name, u.d[name]) != aussen(name, alt))
+    ]
+
+
 KONTEN = 'ChromeUtils.importESModule("chrome://drx/content/DrxKonten.sys.mjs").DrxKonten'
 
 
@@ -389,15 +416,21 @@ def umbau_app(app):
     # Logo
     logos = "chrome/browser/content/branding/"
     for datei in (TEILE / "marke").iterdir():
-        if logos + datei.name in app.d:  # nur tauschen, nichts dazulegen: Diesen Ordner können Webseiten sehen
-            app.d[logos + datei.name] = datei.read_bytes()
+        name = logos + datei.name
+        if name not in app.d:  # nur tauschen, nichts dazulegen: Diesen Ordner können Webseiten sehen
+            continue
+        app.d[name] = (
+            einpassen(zeichen(datei.name), masse_von(datei.read_bytes())["viewBox"], masse_von(app.d[name]))
+            if datei.name.endswith("wordmark.svg")
+            else datei.read_bytes()
+        )
 
     bilder_tauschen(app)
 
     # Eigene Dateien
     eigene = "chrome/drx/"
     for datei in (TEILE / "browser").iterdir():
-        if datei.name not in ("bibliothek.css", "farben.css"):  # hängen weiter unten an Mozillas Dateien dran
+        if datei.name != "farben.css":  # hängt weiter unten an Mozillas Farben dran
             app.d[eigene + datei.name] = datei.read_bytes()
     for datei in (TEILE / "bilder").iterdir():
         app.d[eigene + "bilder/" + datei.name] = datei.read_bytes()
@@ -473,43 +506,25 @@ def umbau_app(app):
         was="Look vom Fenster",
     )
 
-    app.haenge_an("places/organizer.css", teil("browser/bibliothek.css"), was="Look der Bibliothek")
+    # Eigenes kommt hier immer als eigene Datei dazu. Mozillas Stilvorlagen und Skripte können auch Webseiten laden:
+    # Wäre darin etwas anders als in Firefox, würden sie Drazyx daran erkennen (siehe verraeter).
     app.ersetze(
-        "customizeMode.css",
-        r"image-set\(\s*url\(\"chrome://browser/skin/customizableui/empty-overflow-panel\.png\"\),?\s*url\([^)]*\) 2x\s*\)",
-        "none",
-        was="Bild beim Umräumen weglassen",
+        "places.xhtml",
+        r'(<html:link\s+rel="stylesheet"\s+href=")chrome://browser/skin/places/organizer\.css("\s*/>)',
+        lambda m: f"{m[0]}\n    {m[1]}chrome://drx/content/bibliothek.css{m[2]}",
+        was="Look der Bibliothek",
     )
-    app.haenge_an(
-        "aboutlogins/components/login-intro.css",
-        "ul { display: none; }",
+    app.ersetze(
+        "aboutLogins.html",
+        r'(<template id="login-intro-template">(?:(?!</template>).)*?<ul)>',
+        lambda m: m[1] + " hidden>",
         was="Passwörter: Hinweise auf Mozillas Konto weglassen",
     )
-
-    # Einstellungen: nur zeigen, was es in Drazyx auch gibt
-    einst = "preferences/preferences.js"
     app.ersetze(
-        einst,
-        r'(sync: \{.*?groupIds: \[).*?(\],)',
-        lambda m: m[1] + '"defaultBrowserSync", "importBrowserData"' + m[2],
-        was="Einstellungen: Konto ausblenden",
-    )
-    app.ersetze(
-        einst,
-        r'(moreFromMozilla: \{.*?visible: \(\) =>).*?(,\n)',
-        lambda m: m[1] + " false" + m[2],
-        was="Einstellungen: Mozilla-Werbung ausblenden",
-    )
-    app.haenge_an(
-        "preferences/preferences.css",
-        "#category-experimental { display: none !important; }",
-        was="Einstellungen: Firefox Labs ausblenden",
-    )
-    app.ersetze(
-        einst,
-        r'(about: \{.*?groupIds: \[).*?(\],)',
-        lambda m: m[1] + '"updates"' + m[2],
-        was="Einstellungen: Über Drazyx",
+        "preferences.xhtml",
+        r'<script src="chrome://browser/content/preferences/preferences\.js"\s*/>',
+        lambda m: m[0] + '\n  <script src="chrome://drx/content/firefoxseite.js"/>',
+        was="Einstellungen: nur zeigen, was es in Drazyx auch gibt",
     )
 
     # Texte
@@ -845,9 +860,11 @@ def baue(quelle, ziel, heisst=namen.HIER):
         "[Gecko]\nMinVersion={MinVersion}\nMaxVersion={MaxVersion}\n\n[XRE]\nEnableProfileMigrator=1\n".format(heisst.haus, kennung, nummer=nummer, **v)
     )
 
+    vorher = [(u, {n: d for n, d in u.d.items() if SICHTBAR.match(n)}) for u in (gre, app)]
     umbau_gre(gre)
     umbau_app(app)
     richte_module(gre, app)
+    erkennbar = [name for u, alt in vorher for name in verraeter(u, alt)]
     (ziel / "omni.ja").unlink()
     (ziel / "browser/omni.ja").unlink()
     schreib_omni(ziel / "omni.ja", gre.d, gre.d.vorab)
@@ -864,12 +881,13 @@ def baue(quelle, ziel, heisst=namen.HIER):
     for groesse in (16, 32, 48, 64, 128):
         shutil.copy(TEILE / f"marke/icon{groesse}.png", symbole / f"default{groesse}.png")
 
-    fehlt = gre.fehlt + app.fehlt
+    hinweise = [f"„{f}“ passt nicht zu dieser Firefox-Version und wurde ausgelassen" for f in gre.fehlt + app.fehlt]
+    hinweise += [f"Webseiten könnten Drazyx an dieser Datei erkennen: {name}" for name in erkennbar]
     (ziel / "drx.json").write_text(
-        json.dumps({"drx": VERSION, "firefox": v["Version"], "basis": v["BuildID"], "fehlt": fehlt}, ensure_ascii=False, indent=1),
+        json.dumps({"drx": VERSION, "firefox": v["Version"], "basis": v["BuildID"], "hinweise": hinweise}, ensure_ascii=False, indent=1),
         encoding="utf-8",
     )
-    return v, fehlt
+    return v, hinweise
 
 
 def main():
@@ -879,13 +897,13 @@ def main():
     a.add_argument("--alt", action="store_true")
     o = a.parse_args()
     try:
-        v, fehlt = baue(o.quelle, o.ziel, namen.namen(True) if o.alt else namen.HIER)
+        v, hinweise = baue(o.quelle, o.ziel, namen.namen(True) if o.alt else namen.HIER)
     except (BauFehler, ExeFehler, LadeFehler, OSError, KeyError, subprocess.CalledProcessError) as e:
         print(f"Bau fehlgeschlagen: {e}", file=sys.stderr)
         return 1
     print(f"Drazyx {VERSION} gebaut, Engine: Firefox {v['Version']}")
-    for f in fehlt:
-        print(f"  Hinweis: „{f}“ passt nicht zu dieser Firefox-Version und wurde ausgelassen")
+    for h in hinweise:
+        print("  Hinweis:", h)
     return 0
 
 

@@ -342,9 +342,16 @@ const EIGEN = {
       const r = await new Promise(fertig => w.open(fertig));
       return r == Ci.nsIFilePicker.returnCancel ? null : w.file.path;
     };
-    const fehler = el("p", "fehler");
+    const fehler = el("p", "fehler"), frage = el("div", "nachfrage");
+    const lade = async (datei, alles) => {
+      frage.replaceChildren();
+      await E.lade(datei, alles);
+      await frisch();
+      melde("Geladen. Manches gilt erst nach einem Neustart.", "Neu starten", () => Drx.neustart());
+    };
     return {
       fehler,
+      unten: frage,
       feld: el(
         "div",
         "reihe",
@@ -357,10 +364,18 @@ const EIGEN = {
         taste("Laden", async () => {
           const pfad = await waehle("Einstellungen laden", Ci.nsIFilePicker.modeOpen);
           if (!pfad) return;
-          fehler.textContent = await E.lade(await IOUtils.readUTF8(pfad).catch(() => ""));
-          if (fehler.textContent) return;
-          await frisch();
-          melde("Geladen. Manches gilt erst nach einem Neustart.", "Neu starten", () => Drx.neustart());
+          const datei = E.liesDatei(await IOUtils.readUTF8(pfad).catch(() => ""));
+          frage.replaceChildren();
+          fehler.textContent = datei ? "" : "Das ist keine Datei mit Drazyx-Einstellungen.";
+          if (!datei) return;
+          if (!datei.schwaecher.length) return lade(datei);
+          // Das steckt auch in ehrlichen Dateien. Ist sie aber von jemand anderem, kann es eine Falle sein
+          frage.append(
+            el("p", "", "Diese Datei macht Drazyx unsicherer. Lade das nur mit, wenn du die Datei selbst gesichert hast:"),
+            el("ul", "", ...E.inWorten(datei).map(z => el("li", "", z))),
+            el("div", "reihe", taste("Ohne das laden", () => lade(datei), true), taste("Alles laden", () => lade(datei, true)))
+          );
+          frage.querySelector(".wichtig").focus();
         })
       ),
     };
@@ -426,7 +441,7 @@ async function zeile(e) {
     await frisch();
     if (e.neustart) melde("Gilt ab dem nächsten Start.", "Neu starten", () => Drx.neustart());
   });
-  const z = el("div", "zeile" + (e.klein ? " klein" : "") + (teile.breit ? " breit" : ""), links, e.namen.length && !teile.breit ? zurueck : "", teile.feld && el("div", "regler", teile.feld), teile.breit && el("div", "inhalt", teile.breit));
+  const z = el("div", "zeile" + (e.klein ? " klein" : "") + (teile.breit ? " breit" : ""), links, e.namen.length && !teile.breit ? zurueck : "", teile.feld && el("div", "regler", teile.feld), teile.breit && el("div", "inhalt", teile.breit), teile.unten);
   if (teile.klick) links.addEventListener("click", teile.klick);
   if (e.id == "stufe") {
     // Die Stufe ist die wichtigste Entscheidung auf der Seite, sie bekommt Platz und eine Erklärung

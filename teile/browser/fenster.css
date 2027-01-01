@@ -18,10 +18,16 @@
   }
 }
 
+/* Mozillas Drache in der leeren Ablage beim Umräumen der Leisten */
+#customization-panelHolder > #widget-overflow-fixed-list::before {
+  background-image: none;
+}
+
 @media (prefers-color-scheme: dark) and (not (forced-colors)) {
   :root:not([lwtheme]) {
     --toolbox-background-color-inactive: var(--drx-grund);
-    --tab-margin-block: 3px;
+    /* Zusammen mit dem Licht darunter ist die Tableiste so hoch wie die von Firefox (44 px). Webseiten können das ausrechnen und würden Drazyx sonst daran erkennen. */
+    --tab-margin-block: 4px;
     --chrome-content-separator-color: transparent;
 
     /* Auf Webseiten legt DrxFenster.sys.mjs hier das Licht in ihrer Farbe ab, deshalb steht es nicht weiter oben */
@@ -80,7 +86,7 @@
       content: "";
       align-self: end;
       height: 2px;
-      margin: 0 8px 1px;
+      margin: 0 8px 2px;
       background: var(--linie);
       opacity: 0;
       transform: scaleX(0.35);

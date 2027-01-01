@@ -1,5 +1,14 @@
 # Was neu ist
 
+## 2.6.5
+
+Bei einer zweiten Prüfung sind noch Lücken aufgefallen. Sie sind zu, installier diese Version am besten gleich.
+
+- Webseiten konnten merken, dass du Drazyx benutzt und nicht Firefox. Bei einem kleinen Browser ist das fast so gut wie ein Name. Jetzt sieht Drazyx für sie aus wie ein Firefox mit strengem Schutz
+- Der Schutz vor untergeschobenen Befehlen ließ sich austricksen, zum Beispiel mit tausenden Leerzeichen vor dem Befehl oder mit unsichtbarem Text auf der Seite. Das geht nicht mehr, und er kennt jetzt auch neuere Maschen. „Ganze Seite kopieren“ auf Seiten mit Anleitungen hält er dafür nicht mehr für eine Falle
+- Bei Downloads fallen jetzt auch Archive auf, die nur harmlos tun, und mehr Dateiarten, die beim Öffnen etwas ausführen
+- Würde eine Einstellungsdatei Schutz ausschalten oder deine Startseite umbiegen, zeigt Drazyx dir das und fragt vorher
+
 ## 2.6.4
 
 - Der Quellcode liegt jetzt auf GitHub, und GitHub baut die Pakete daraus selbst. Jede Version wird dort auf Windows und Linux installiert, gestartet und ausprobiert, bevor sie jemand bekommt

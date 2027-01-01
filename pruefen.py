@@ -130,6 +130,8 @@ def sieh_nach_dateien():
     pruefe("Version", (ORT / "technik/VERSION").read_text().strip() == VERSION, VERSION)
     pruefe("Programm liegt da", PROGRAMM.exists(), PROGRAMM)
     pruefe("Eintrag im Startmenü", MENUE.exists(), MENUE)
+    hinweise = json.loads((ORT / "programm/drx.json").read_text("utf-8"))["hinweise"]
+    pruefe("Passt genau zu diesem Firefox", not hinweise, "\n".join(hinweise))
     if WINDOWS:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, EINTRAG) as k:
             pruefe("Eintrag unter Installierte Apps", winreg.QueryValueEx(k, "DisplayVersion")[0] == VERSION)
@@ -211,11 +213,13 @@ def entferne():
         subprocess.run([PROGRAMM, "--entfernen"], input="j\nj\n", text=True, timeout=300)
     pruefe("Entfernen", warte(90, lambda: not ORT.exists() and not MENUE.exists()), ORT)
     if WINDOWS:
-        try:
-            winreg.OpenKey(winreg.HKEY_CURRENT_USER, EINTRAG).Close()
-            pruefe("Eintrag unter Installierte Apps ist weg", False)
-        except OSError:
-            pass
+        def ausgetragen():
+            try:
+                winreg.OpenKey(winreg.HKEY_CURRENT_USER, EINTRAG).Close()
+            except OSError:
+                return True
+
+        pruefe("Eintrag unter Installierte Apps ist weg", warte(20, ausgetragen))  # das macht es erst nach dem Ordner
         for ordner in PROFILE:
             shutil.rmtree(ordner, ignore_errors=True)
 

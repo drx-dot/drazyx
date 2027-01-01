@@ -25,11 +25,13 @@ const worte = text => new Set(text.trim().split(/\s+/));
 const PROGRAMM = worte(
   "exe msi scr pif bat cmd jar " +
     (WINDOWS
-      ? "com msix msixbundle appx appxbundle appinstaller application msp ps1 vbs vbe js jse wsf wsh hta cpl reg lnk xll iso img vhd vhdx"
-      : "sh run bin appimage deb rpm flatpak flatpakref snap desktop py")
+      ? "com msix msixbundle appx appxbundle appinstaller application appref-ms msp mst ps1 psm1 psc1 ps1xml vb vbs vbe js jse ws wsf wsh wsc sct shb hta cpl reg lnk xll xbap msc chm hlp inf ins isp job gadget diagcab " +
+        "settingcontent-ms library-ms search-ms searchconnector-ms rdp mde ade accde pyw pyz iso img vhd vhdx wim"
+      : "sh run bin appimage x86_64 deb rpm flatpak flatpakref snap desktop py pyz")
 );
 /** In Archiven steckt so etwas auch bei harmlosen Sachen. */
-const ALLTAG = worte("bin py desktop js reg com");
+const ALLTAG = worte("bin py pyw pyz desktop js reg com inf chm hlp");
+const ARCHIV = /\.(zip|rar|7z|tar|t?gz|t?bz2?|t?xz|zst|cab|ace|arj|lzh|z)[\s.]*$/i;
 /** Harmlose Endungen, hinter denen sich Programme gern verstecken: „rechnung.pdf.exe“. */
 const VERKLEIDUNG = /\.(pdf|docx?|xlsx?|pptx?|txt|csv|jpe?g|png|gif|webp|avif|bmp|svg|mp[34]|mkv|avi|mov|webm|wav|ogg|zip|rar|7z|html?)[\s._-]*\.\w+$/i;
 
@@ -86,7 +88,8 @@ const hostVon = adresse => {
   }
 };
 const endungVon = name => /\.([^.\s]+)[\s.]*$/.exec(name)?.[1].toLowerCase() ?? "";
-const istProgramm = name => PROGRAMM.has(endungVon(name));
+/** Unter Arch heißen Programmpakete „spiel.pkg.tar.zst“. */
+const istProgramm = name => PROGRAMM.has(endungVon(name)) || (!WINDOWS && /\.pkg\.tar(\.\w+)?$/i.test(name));
 
 /* ── Inhaltsverzeichnis von Archiven ── */
 
@@ -97,22 +100,31 @@ const zahl = (b, ort, bytes) => {
 };
 const alsText = bytes => new TextDecoder().decode(bytes);
 
-/** Bei ZIP steht das Verzeichnis am Ende, dahinter kommt höchstens noch ein Kommentar. */
+/**
+ * Bei ZIP steht das Verzeichnis am Ende, dahinter kommt höchstens noch ein Kommentar. Betrüger hängen gern zwei Archive
+ * aneinander: Das eine Programm zeigt dann das harmlose, das andere packt das gefährliche aus. Bleibt vorne oder dazwischen
+ * etwas übrig, was im Verzeichnis nicht vorkommt, sagt Drazyx deshalb lieber, dass es nicht hineinsehen kann.
+ */
 async function zipNamen(pfad, groesse) {
   const hinten = await IOUtils.read(pfad, { offset: Math.max(0, groesse - 65_557) });
   let ende = hinten.length - 22;
-  while (ende >= 0 && zahl(hinten, ende, 4) != 0x06054b50) ende--;
-  const laenge = zahl(hinten, ende + 12, 4), ort = zahl(hinten, ende + 16, 4);
-  if (ende < 0 || laenge > 30_000_000 || ort + laenge > groesse) return {};
-  const b = await IOUtils.read(pfad, { offset: ort, maxBytes: laenge }), namen = [];
-  let gesperrt = false;
-  for (let i = 0; namen.length < 50_000 && i + 46 <= b.length && zahl(b, i, 4) == 0x02014b50; ) {
-    const n = zahl(b, i + 28, 2);
+  while (ende >= 0 && (zahl(hinten, ende, 4) != 0x06054b50 || ende + 22 + zahl(hinten, ende + 20, 2) != hinten.length)) ende--;
+  const laenge = zahl(hinten, ende + 12, 4), ort = zahl(hinten, ende + 16, 4), schluss = groesse - hinten.length + ende;
+  if (ende < 0 || laenge > 30_000_000 || ort == 0xffffffff) return {};
+  if (ort + laenge > schluss) return { seltsam: true };
+  const b = await IOUtils.read(pfad, { offset: ort, maxBytes: laenge + 4 }), namen = [];
+  if (ort + laenge != schluss && zahl(b, laenge, 4) != 0x06064b50) return { seltsam: true }; // dazwischen darf nur der Zusatz für große Archive stehen
+  let gesperrt = false, vorne = groesse;
+  for (let i = 0; namen.length < 50_000 && i + 46 <= laenge && zahl(b, i, 4) == 0x02014b50; ) {
+    const n = zahl(b, i + 28, 2), bis = i + 46 + n + zahl(b, i + 30, 2);
     gesperrt ||= (b[i + 8] & 1) == 1;
+    vorne = Math.min(vorne, zahl(b, i + 42, 4));
     namen.push(alsText(b.subarray(i + 46, i + 46 + n)));
-    i += 46 + n + zahl(b, i + 30, 2) + zahl(b, i + 32, 2);
+    // Hier kann noch ein zweiter Name stehen, und den nehmen viele Programme lieber
+    for (let k = i + 46 + n; k + 9 < bis; k += 4 + zahl(b, k + 2, 2)) if (zahl(b, k, 2) == 0x7075) namen.push(alsText(b.subarray(k + 9, k + 4 + zahl(b, k + 2, 2))));
+    i = bis + zahl(b, i + 32, 2);
   }
-  return { namen, gesperrt };
+  return vorne && namen.length ? { seltsam: true } : { namen, gesperrt };
 }
 
 /** Bei RAR steht vor jeder gepackten Datei ein Kopf mit ihrem Namen. Drazyx springt von Kopf zu Kopf. */
@@ -252,16 +264,19 @@ export const DrxLader = {
       if (verkleidet) return { was: "verkleidet", verkleidet, name, von, streng: true };
       return this.nachfragen(art, von) && { was: "programm", name, von, haus, streng: art == "jeder", mod: endungVon(name) == "jar" };
     }
-    if (!/^(zip|rar|7z)$/.test(endungVon(name)) || !this.nachfragen(art, von)) return null;
+    if (!ARCHIV.test(name) || !this.nachfragen(art, von)) return null;
     const drin = await this.schauHinein(pfad, endungVon(name)).catch(() => ({}));
     if (drin.programm) return { was: "archiv", name, von, haus, drin: drin.programm, streng: art == "jeder" };
+    if (drin.seltsam) return { was: "blind", name, von, haus, streng: art == "jeder" };
     if (art != "jeder") return null;
     if (drin.gesperrt) return { was: "gesperrt", name, von, streng: true };
-    return drin.namen ? null : { was: "blind", name, von, streng: true };
+    // Ein Archiv in einem fast leeren Archiv: So verstecken Betrüger ein Programm vor Virenscannern
+    const doppelt = drin.namen?.length <= 5 && drin.namen.some(n => ARCHIV.test(n));
+    return drin.namen && !doppelt ? null : { was: "blind", name, von, streng: true };
   },
   nachfragen: (art, von) => art == "jeder" || (art == "fremd" && !bekannte().includes(von) && !nurHeute.has(von)),
 
-  /** Liest nur, wie die Dateien im Archiv heißen. Ausgepackt wird nichts. In 7z-Archiven sind auch die Namen mitgepackt. */
+  /** Liest nur, wie die Dateien im Archiv heißen. Ausgepackt wird nichts. In 7z und den meisten anderen sind auch die Namen mitgepackt. */
   async schauHinein(pfad, endung) {
     const { size } = await IOUtils.stat(pfad);
     const da = endung == "zip" ? await zipNamen(pfad, size) : endung == "rar" ? await rarNamen(pfad, size) : {};
